@@ -1,0 +1,21 @@
+{
+  "name": "smart-contract-wallet",
+  "version": "1.0.0",
+  "main": "compile.js",
+  "scripts": {
+    "compile": "node blockchain/compile.js",
+    "deploy": "node blockchain/compile.js && node blockchain/deploy.js",
+    "dev": "npm run dev --prefix frontend",
+    "build": "npm run build --prefix frontend",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "ethers": "^6.17.0",
+    "solc": "^0.8.36"
+  }
+}

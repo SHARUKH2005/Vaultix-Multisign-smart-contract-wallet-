@@ -1,0 +1,686 @@
+import React, { useState } from "react";
+import { useWallet } from '../../ux/context/WalletContext';
+import { useNavigate } from "react-router-dom";
+import "./Home.css";
+
+export default function Home() {
+  const {
+    userAddress,
+    contractAddress,
+    contractBalance,
+    currentNetwork,
+    chainId,
+    isContractReady,
+    isOwnerConnected,
+    isBusy,
+    isLocked,
+    activities,
+    tokens,
+    owners,
+    threshold,
+    nonce,
+    eoaBalance,
+    refreshEoaBalance,
+    connectWallet,
+    deployContract,
+    ensureDeployed,
+    addToken,
+    removeToken,
+    changeWalletThreshold,
+    walletType,
+    disconnectWallet,
+    pendingTxs,
+    signPendingTx,
+    executePendingTx,
+    rejectPendingTx,
+    importContract,
+    contractDeployer,
+    switchToSepolia,
+    localAccounts,
+    activeAccountIndex,
+    importPrivateKey,
+    switchActiveAccount,
+  } = useWallet();
+  const navigate = useNavigate();
+  const [activeTab, setActiveTab] = useState("Tokens");
+  const [tokenAddress, setTokenAddress] = useState("");
+  const [importAddrInput, setImportAddrInput] = useState("");
+
+  const [showAccountDropdown, setShowAccountDropdown] = useState(false);
+  const [showImportKeyModal, setShowImportKeyModal] = useState(false);
+  const [importKeyIndex, setImportKeyIndex] = useState(0);
+  const [privateKeyVal, setPrivateKeyVal] = useState("");
+
+  const handleImportKey = async () => {
+    if (!privateKeyVal) return;
+    const ok = await importPrivateKey(importKeyIndex, privateKeyVal);
+    if (ok) {
+      setPrivateKeyVal("");
+      setShowImportKeyModal(false);
+    }
+  };
+
+  const handleImportContract = async () => {
+    if (!importAddrInput) return;
+    const ok = await importContract(importAddrInput);
+    if (ok) {
+      setImportAddrInput("");
+    }
+  };
+
+  const formatAddress = (addr) => {
+    if (!addr) return "";
+    return `${addr.substring(0, 6)}...${addr.substring(addr.length - 4)}`;
+  };
+
+  const copyAddress = () => {
+    if (!contractAddress) return;
+    navigator.clipboard.writeText(contractAddress);
+    alert("Address copied");
+  };
+
+  const requireWallet = async (path) => {
+    const address = await ensureDeployed();
+    if (!address) return;
+    if (isLocked && path !== "/receive" && path !== "/security") {
+      return alert("Wallet is locked. Unlock it in Security first.");
+    }
+    navigate(path);
+  };
+
+  const handleAddToken = async () => {
+    const ok = await addToken(tokenAddress);
+    if (ok) setTokenAddress("");
+  };
+
+  if (!userAddress) {
+    return (
+      <div className="home-container fade-in" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '60vh' }}>
+        <button 
+          className="connect-btn" 
+          style={{ 
+            margin: 0, 
+            padding: '12px 32px', 
+            background: '#e2761b', 
+            color: '#fff', 
+            border: 'none', 
+            borderRadius: '24px',
+            fontWeight: '600',
+            fontSize: '15px',
+            boxShadow: '0 4px 12px rgba(226, 118, 27, 0.3)',
+            cursor: 'pointer'
+          }} 
+          onClick={connectWallet}
+        >
+          Connect MetaMask
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="home-container fade-in">
+      {!isContractReady && (
+        <div style={{
+          background: 'rgba(245, 158, 11, 0.1)',
+          border: '1px solid #f59e0b',
+          borderRadius: '12px',
+          padding: '16px 24px',
+          marginBottom: '20px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '12px'
+        }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
+            <div>
+              <h4 style={{ color: '#f59e0b', margin: '0 0 4px 0', fontSize: '15px' }}>Smart Wallet Contract Not Found</h4>
+              <p style={{ color: '#a1a1aa', margin: 0, fontSize: '13px' }}>
+                No smart contract code detected at target address: <code style={{ color: '#fca5a5' }}>{contractAddress || '0xFa0A0d715979960634D53283AB2cd92780B1Df10'}</code>.
+              </p>
+            </div>
+            <div style={{ display: 'flex', gap: '12px' }}>
+              <button 
+                className="primary-btn"
+                style={{ margin: 0, padding: '8px 16px', background: '#f59e0b', color: '#000', fontSize: '13px', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}
+                onClick={deployContract}
+                disabled={isBusy}
+              >
+                {isBusy ? 'Deploying...' : 'Deploy Smart Wallet'}
+              </button>
+              <button 
+                className="secondary-btn"
+                style={{ margin: 0, padding: '8px 16px', border: '1px solid #f59e0b', color: '#f59e0b', background: 'none', fontSize: '13px', borderRadius: '6px', cursor: 'pointer' }}
+                onClick={disconnectWallet}
+              >
+                Disconnect
+              </button>
+            </div>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '4px' }}>
+            <input 
+              placeholder="Or import existing address (0x...)" 
+              value={importAddrInput}
+              onChange={(e) => setImportAddrInput(e.target.value)}
+              style={{
+                flex: 1,
+                background: '#171717',
+                border: '1px solid #262626',
+                borderRadius: '6px',
+                padding: '8px 12px',
+                color: '#fff',
+                fontSize: '13px'
+              }}
+            />
+            <button 
+              className="primary-btn"
+              style={{ margin: 0, padding: '8px 16px', background: '#3b82f6', color: '#fff', fontSize: '13px', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
+              onClick={handleImportContract}
+              disabled={isBusy || !importAddrInput}
+            >
+              Import
+            </button>
+          </div>
+        </div>
+      )}
+
+      {isContractReady && !isOwnerConnected && (
+        <div style={{
+          background: 'rgba(239, 68, 68, 0.1)',
+          border: '1px solid #ef4444',
+          borderRadius: '12px',
+          padding: '16px 24px',
+          marginBottom: '20px',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          flexWrap: 'wrap',
+          gap: '12px'
+        }}>
+          <div>
+            <h4 style={{ color: '#ef4444', margin: '0 0 4px 0', fontSize: '15px' }}>Access Denied (Read-Only Mode)</h4>
+            <p style={{ color: '#a1a1aa', margin: 0, fontSize: '13px' }}>
+              Connected address <strong>{formatAddress(userAddress)}</strong> is not an owner of this Smart Wallet. Switch accounts in MetaMask or deploy a new wallet.
+            </p>
+          </div>
+          <div style={{ display: 'flex', gap: '12px' }}>
+            <button 
+              className="primary-btn"
+              style={{ margin: 0, padding: '8px 16px', background: '#ef4444', color: '#fff', fontSize: '13px', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}
+              onClick={deployContract}
+              disabled={isBusy}
+            >
+              {isBusy ? 'Deploying...' : 'Deploy New Wallet'}
+            </button>
+            <button 
+              className="secondary-btn"
+              style={{ margin: 0, padding: '8px 16px', border: '1px solid #ef4444', color: '#ef4444', background: 'none', fontSize: '13px', borderRadius: '6px', cursor: 'pointer' }}
+              onClick={disconnectWallet}
+            >
+              Disconnect
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="home-grid">
+        {/* Left Column - Wallet Overview */}
+        <div className="home-left-col">
+          <div className="mz-account-info" style={{ position: 'relative', width: '100%' }}>
+            <div className="mz-account-name" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+              <span 
+                onClick={() => setShowAccountDropdown(!showAccountDropdown)} 
+                style={{ cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 'bold' }}
+              >
+                {localAccounts[activeAccountIndex].name} ˅
+              </span>
+              {userAddress && (
+                <button 
+                  onClick={disconnectWallet}
+                  style={{
+                    background: 'none',
+                    border: 'none',
+                    color: '#ef4444',
+                    cursor: 'pointer',
+                    fontSize: '12px',
+                    textDecoration: 'underline',
+                    padding: '4px 8px'
+                  }}
+                >
+                  Disconnect
+                </button>
+              )}
+            </div>
+
+            {showAccountDropdown && (
+              <div style={{
+                position: 'absolute',
+                top: '40px',
+                left: '0',
+                width: '100%',
+                background: '#171717',
+                border: '1px solid #262626',
+                borderRadius: '8px',
+                padding: '8px',
+                zIndex: '100',
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.5)'
+              }}>
+                {localAccounts.map((acc, idx) => (
+                  <div 
+                    key={idx} 
+                    onClick={() => {
+                      if (acc.type === 'local' && !acc.privateKey) {
+                        setImportKeyIndex(idx);
+                        setShowImportKeyModal(true);
+                        setShowAccountDropdown(false);
+                      } else {
+                        switchActiveAccount(idx);
+                        setShowAccountDropdown(false);
+                      }
+                    }}
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      padding: '8px',
+                      borderRadius: '6px',
+                      background: activeAccountIndex === idx ? '#262626' : 'transparent',
+                      marginBottom: '4px',
+                      cursor: 'pointer',
+                      border: activeAccountIndex === idx ? '1px solid #3b82f6' : '1px solid transparent'
+                    }}
+                  >
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: '13px', fontWeight: 'bold', color: '#fff' }}>{acc.name}</div>
+                      <div style={{ fontSize: '11px', color: '#a1a1aa' }}>
+                        {acc.address ? `${acc.address.substring(0,6)}...${acc.address.substring(acc.address.length-4)}` : 'Key Not Imported'}
+                      </div>
+                    </div>
+                    {acc.type === 'local' && (
+                      <button 
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setImportKeyIndex(idx);
+                          setShowImportKeyModal(true);
+                          setShowAccountDropdown(false);
+                        }}
+                        style={{
+                          background: '#171717',
+                          border: '1px solid #3f3f46',
+                          borderRadius: '4px',
+                          padding: '4px 8px',
+                          fontSize: '10px',
+                          color: '#fff',
+                          cursor: 'pointer',
+                          marginLeft: '8px'
+                        }}
+                      >
+                        {acc.privateKey ? 'Edit Key' : '+ Add Key'}
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {userAddress && (
+              <div style={{ fontSize: '11px', color: '#a1a1aa', margin: '8px 0', textAlign: 'center', width: '100%' }}>
+                Active Signer: <strong style={{ color: '#f59e0b' }}>
+                  MetaMask
+                </strong> ({formatAddress(userAddress)})
+              </div>
+            )}
+
+            {isContractReady && contractDeployer && (
+              <div style={{ fontSize: '11px', color: '#a1a1aa', marginBottom: '12px', textAlign: 'center', width: '100%' }}>
+                Deployer: <strong style={{ color: '#3b82f6' }}>
+                  {formatAddress(contractDeployer)}
+                </strong>
+                {userAddress.toLowerCase() === contractDeployer.toLowerCase() ? (
+                  <span style={{ color: '#10b981', fontWeight: 'bold' }}> (Connected ✓)</span>
+                ) : (
+                  <span style={{ color: '#ef4444', fontWeight: 'bold' }}> (Read-Only ✗)</span>
+                )}
+              </div>
+            )}
+
+            <div className="mz-address-badge" onClick={copyAddress} style={{ margin: '8px auto', display: 'flex', width: 'max-content' }}>
+              <div className="mz-address-icons">
+                <span style={{background: '#f59e0b'}}></span>
+                <span style={{background: '#3b82f6', marginLeft: '-4px'}}></span>
+                <span style={{background: '#8b5cf6', marginLeft: '-4px'}}></span>
+                <span style={{background: '#10b981', marginLeft: '-4px'}}></span>
+              </div>
+              {formatAddress(contractAddress)} ⧉
+              {isLocked && <span style={{ color: '#ef4444', marginLeft: 8 }}>Locked</span>}
+            </div>
+
+            <div style={{
+              marginTop: '12px',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              fontSize: '12px',
+              color: '#a1a1aa'
+            }}>
+              <span>Policy: <strong style={{ color: '#fff' }}>{threshold}-of-{owners.length || 3} Signatures</strong></span>
+              {threshold === 1 && (
+                <button
+                  onClick={async () => {
+                    if (confirm('Change threshold to 2-of-3? Future transactions will require 2 owner confirmations before executing.')) {
+                      const ok = await changeWalletThreshold(2);
+                      if (ok) {
+                        alert('Transaction executed! Wallet threshold changed to 2.');
+                      }
+                    }
+                  }}
+                  disabled={isBusy}
+                  style={{
+                    background: '#ef4444',
+                    border: 'none',
+                    color: '#fff',
+                    borderRadius: '4px',
+                    padding: '2px 8px',
+                    fontSize: '11px',
+                    fontWeight: 'bold',
+                    cursor: 'pointer',
+                    opacity: isBusy ? 0.5 : 1
+                  }}
+                >
+                  Set to 2
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="hero-balance-section">
+            <span className="hero-balance-label">Total Balance</span>
+            <h2 className="hero-balance-amount">{contractBalance} ETH</h2>
+            <span className="hero-balance-usd">~ ${(parseFloat(contractBalance) * 3400).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</span>
+          </div>
+
+          <div className="hero-quick-actions">
+            <div className="action-item-circle" onClick={() => requireWallet('/deposit')}>
+              <div className="action-icon-wrapper">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="20" height="20"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              </div>
+              <span>Deposit</span>
+            </div>
+            <div className="action-item-circle" onClick={() => requireWallet('/send')}>
+              <div className="action-icon-wrapper">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="20" height="20"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+              </div>
+              <span>Send</span>
+            </div>
+            <div className="action-item-circle" onClick={() => requireWallet('/receive')}>
+              <div className="action-icon-wrapper">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="20" height="20"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+              </div>
+              <span>Receive</span>
+            </div>
+          </div>
+        </div>
+
+
+        {/* Right Column - Tabs and Transaction Logs */}
+        <div className="home-right-col">
+          <div className="tabs">
+            {(threshold > 1 ? ["Tokens", "Activity", "Pending"] : ["Tokens", "Activity"]).map(tab => (
+              <div
+                key={tab}
+                className={`tab ${activeTab === tab ? "active" : ""}`}
+                onClick={() => setActiveTab(tab)}
+                style={{ display: 'flex', alignItems: 'center' }}
+              >
+                {tab}
+                {tab === "Pending" && pendingTxs.length > 0 && (
+                  <span className="pending-badge" style={{
+                    background: '#ef4444',
+                    color: '#fff',
+                    borderRadius: '50%',
+                    padding: '2px 6px',
+                    fontSize: '10px',
+                    marginLeft: '6px',
+                    fontWeight: 'bold'
+                  }}>
+                    {pendingTxs.length}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+
+          {activeTab === "Tokens" && (
+            <div>
+              <div className="activity-item">
+                <div className="activity-left">
+                  <div className="activity-icon">Ξ</div>
+                  <div className="activity-details">
+                    <span className="activity-title">Ethereum</span>
+                    <span className="activity-subtitle">{currentNetwork}</span>
+                  </div>
+                </div>
+                <div className="activity-amount">{contractBalance} ETH</div>
+              </div>
+
+              {tokens.map((token) => (
+                <div className="activity-item" key={token.address}>
+                  <div className="activity-left">
+                    <div className="activity-icon">{token.symbol.substring(0, 1)}</div>
+                    <div className="activity-details">
+                      <span className="activity-title">{token.symbol}</span>
+                      <span className="activity-subtitle">{formatAddress(token.address)}</span>
+                    </div>
+                  </div>
+                  <div className="activity-amount">{parseFloat(token.balance).toLocaleString(undefined, { maximumFractionDigits: 6 })} {token.symbol}</div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {activeTab === "Activity" && (
+            <div>
+              <div className="network-badge">
+                ☷ Network: {currentNetwork}
+              </div>
+
+              {activities.length === 0 ? (
+                <p style={{ color: '#9ca3af', textAlign: 'center' }}>No on-chain activity yet.</p>
+              ) : (
+                activities.slice(0, 8).map((act) => (
+                  <div className="activity-item" key={act.id}>
+                    <div className="activity-left">
+                      <div className="activity-icon">?</div>
+                      <div className="activity-details">
+                        <span className="activity-title">{act.title}</span>
+                        <span className="activity-subtitle">{act.subtitle}</span>
+                      </div>
+                    </div>
+                    <div className="activity-amount">{act.amount}</div>
+                  </div>
+                ))
+              )}
+            </div>
+          )}
+
+          {activeTab === "Pending" && (
+            <div className="pending-section fade-in" style={{ width: '100%' }}>
+              <div className="network-badge" style={{ marginBottom: 16 }}>
+                Required signatures: {threshold}
+              </div>
+
+              {pendingTxs.length === 0 ? (
+                <p style={{ color: '#9ca3af', textAlign: 'center', marginTop: 24 }}>No pending transactions.</p>
+              ) : (
+                pendingTxs.map((tx) => {
+                  const userHasSigned = tx.signatures[userAddress.toLowerCase()] !== undefined;
+                  const collectedSigs = Object.keys(tx.signatures).length;
+                  const canExecute = collectedSigs >= threshold;
+
+                  return (
+                    <div key={tx.id} className="pending-card" style={{
+                      background: '#171717',
+                      border: '1px solid #262626',
+                      borderRadius: '12px',
+                      padding: '16px',
+                      marginBottom: '16px'
+                    }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 12 }}>
+                        <span style={{ fontWeight: 'bold', color: '#f59e0b', fontSize: '13px' }}>
+                          TX Nonce #{tx.nonce}
+                        </span>
+                        <span style={{ fontSize: '12px', color: '#a1a1aa' }}>
+                          {new Date(tx.timestamp).toLocaleTimeString()}
+                        </span>
+                      </div>
+
+                      <div style={{ fontSize: '14px', marginBottom: 12, fontWeight: 500, color: '#fff', wordBreak: 'break-all' }}>
+                        {tx.description}
+                      </div>
+
+                      <div style={{ fontSize: '12px', color: '#9ca3af', marginBottom: 16 }}>
+                        <strong style={{ display: 'block', marginBottom: 6, color: '#fff' }}>
+                          Signatures ({collectedSigs} / {threshold})
+                        </strong>
+                        {owners.map((owner, idx) => {
+                          const hasSigned = tx.signatures[owner.toLowerCase()] !== undefined;
+                          return (
+                            <div key={owner} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
+                              <span>Owner {idx + 1} ({owner.substring(0, 6)}...{owner.substring(owner.length - 4)})</span>
+                              <span style={{ color: hasSigned ? '#10b981' : '#a1a1aa', fontWeight: 'bold' }}>
+                                {hasSigned ? '✓ Signed' : '○ Waiting'}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      <div className="pending-actions">
+                        <button
+                          className="primary-btn"
+                          style={{
+                            margin: 0,
+                            padding: '10px 16px',
+                            fontSize: '13px',
+                            background: userHasSigned ? '#262626' : '#f59e0b',
+                            color: userHasSigned ? '#a1a1aa' : '#000',
+                            cursor: userHasSigned ? 'not-allowed' : 'pointer',
+                            width: 'auto',
+                            height: 'auto'
+                          }}
+                          onClick={() => !userHasSigned && signPendingTx(tx.id)}
+                          disabled={isBusy || userHasSigned}
+                        >
+                          {userHasSigned ? 'Signed' : 'Sign'}
+                        </button>
+
+                        <button
+                          className="primary-btn"
+                          style={{
+                            margin: 0,
+                            padding: '10px 16px',
+                            fontSize: '13px',
+                            background: canExecute ? '#10b981' : '#262626',
+                            color: canExecute ? '#fff' : '#737373',
+                            cursor: canExecute ? 'pointer' : 'not-allowed',
+                            width: 'auto',
+                            height: 'auto'
+                          }}
+                          onClick={() => canExecute && executePendingTx(tx.id)}
+                          disabled={isBusy || !canExecute}
+                        >
+                          Execute
+                        </button>
+
+                        <button
+                          className="secondary-btn"
+                          style={{
+                            margin: 0,
+                            padding: '10px 16px',
+                            fontSize: '13px',
+                            border: '1px solid #ef4444',
+                            color: '#ef4444',
+                            background: 'none',
+                            width: 'auto',
+                            height: 'auto',
+                            cursor: 'pointer'
+                          }}
+                          onClick={() => rejectPendingTx(tx.id)}
+                          disabled={isBusy}
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+
+
+
+      {showImportKeyModal && (
+        <div style={{
+          position: 'fixed',
+          top: 0, left: 0, right: 0, bottom: 0,
+          background: 'rgba(0,0,0,0.8)',
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          zIndex: 1000
+        }}>
+          <div style={{
+            background: '#121212',
+            border: '1px solid #262626',
+            borderRadius: '12px',
+            padding: '24px',
+            width: '90%',
+            maxWidth: '400px'
+          }}>
+            <h3 style={{ color: '#fff', marginTop: 0 }}>Import Account {importKeyIndex + 1} Private Key</h3>
+            <p style={{ color: '#a1a1aa', fontSize: '12px', lineHeight: 1.5 }}>
+              Enter the private key of your Sepolia account to enable local signing from the UI for this account index.
+            </p>
+            <input
+              type="password"
+              placeholder="0x... private key"
+              value={privateKeyVal}
+              onChange={(e) => setPrivateKeyVal(e.target.value)}
+              style={{
+                width: '100%',
+                background: '#171717',
+                border: '1px solid #3f3f46',
+                borderRadius: '8px',
+                padding: '12px',
+                color: '#fff',
+                fontSize: '14px',
+                marginTop: '12px',
+                boxSizing: 'border-box'
+              }}
+            />
+            <div style={{ display: 'flex', gap: '8px', marginTop: '20px' }}>
+              <button 
+                className="secondary-btn" 
+                onClick={() => { setShowImportKeyModal(false); setPrivateKeyVal(""); }}
+                style={{ padding: '10px 16px', margin: 0 }}
+              >
+                Cancel
+              </button>
+              <button 
+                className="primary-btn" 
+                onClick={handleImportKey}
+                disabled={!privateKeyVal}
+                style={{ padding: '10px 16px', margin: 0, background: '#3b82f6' }}
+              >
+                Import Key
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
