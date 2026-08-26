@@ -1,4 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
 *, *::before, *::after {
   box-sizing: border-box;
@@ -17,4 +18,187 @@ body {
   width: 100%;
   height: 100vh;
   display: flex;
+}
+
+/* Theme Customizations */
+
+/* LIGHT THEME OVERRIDES */
+body.light-theme {
+  background-color: #f3f4f6 !important;
+  color: #374151 !important;
+}
+
+body.light-theme .wallet-shell,
+body.light-theme .home-container,
+body.light-theme .settings-container,
+body.light-theme .contact-container,
+body.light-theme .deposit-container,
+body.light-theme .send-container,
+body.light-theme .receive-container {
+  background-color: #f3f4f6 !important;
+}
+
+body.light-theme .mz-header,
+body.light-theme .mz-sidebar,
+body.light-theme .settings-sidebar {
+  background-color: #ffffff !important;
+  border-color: #e5e7eb !important;
+}
+
+body.light-theme .settings-container,
+body.light-theme .settings-card,
+body.light-theme .mz-account-info,
+body.light-theme .mz-asset-card,
+body.light-theme .mz-tx-history-card,
+body.light-theme .send-card,
+body.light-theme .deposit-card,
+body.light-theme .receive-card,
+body.light-theme .quick-actions-card,
+body.light-theme .pending-tx-card,
+body.light-theme .contact-card {
+  background-color: #ffffff !important;
+  border-color: #e5e7eb !important;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05) !important;
+}
+
+body.light-theme .header-nav-item,
+body.light-theme .sidebar-nav-item,
+body.light-theme .settings-sidebar-item {
+  color: #4b5563 !important;
+}
+
+body.light-theme .header-nav-item:hover,
+body.light-theme .sidebar-nav-item:hover,
+body.light-theme .settings-sidebar-item:hover {
+  background-color: #f9fafb !important;
+  color: #111827 !important;
+}
+
+body.light-theme .header-nav-item.active,
+body.light-theme .sidebar-nav-item.active,
+body.light-theme .settings-sidebar-item.active {
+  background-color: #e5e7eb !important;
+  color: #ef4444 !important;
+}
+
+body.light-theme h1,
+body.light-theme h2,
+body.light-theme h3,
+body.light-theme h4,
+body.light-theme .section-title,
+body.light-theme .settings-row-title,
+body.light-theme .mz-header-title,
+body.light-theme .mz-balance-title,
+body.light-theme .mz-balance-value,
+body.light-theme .token-symbol,
+body.light-theme .token-balance-text {
+  color: #111827 !important;
+}
+
+body.light-theme p,
+body.light-theme .settings-card-desc,
+body.light-theme .switch-desc {
+  color: #6b7280 !important;
+}
+
+body.light-theme select,
+body.light-theme input,
+body.light-theme textarea {
+  background-color: #f9fafb !important;
+  color: #111827 !important;
+  border-color: #d1d5db !important;
+}
+
+body.light-theme select:focus,
+body.light-theme input:focus {
+  border-color: #3b82f6 !important;
+}
+
+body.light-theme .settings-token-item,
+body.light-theme .settings-row-item,
+body.light-theme .dapp-item {
+  border-color: #f3f4f6 !important;
+  background-color: #fafafa !important;
+}
+
+/* CYBERPUNK THEME OVERRIDES */
+body.cyberpunk-theme {
+  background-color: #050508 !important;
+  color: #00ff66 !important;
+  font-family: 'Orbitron', sans-serif !important;
+}
+
+body.cyberpunk-theme .wallet-shell,
+body.cyberpunk-theme .home-container,
+body.cyberpunk-theme .settings-container,
+body.cyberpunk-theme .contact-container,
+body.cyberpunk-theme .deposit-container,
+body.cyberpunk-theme .send-container,
+body.cyberpunk-theme .receive-container {
+  background-color: #050508 !important;
+}
+
+body.cyberpunk-theme .mz-header,
+body.cyberpunk-theme .mz-sidebar,
+body.cyberpunk-theme .settings-sidebar {
+  background-color: #0c0c14 !important;
+  border-color: #ff007f !important;
+}
+
+body.cyberpunk-theme .settings-container,
+body.cyberpunk-theme .settings-card,
+body.cyberpunk-theme .mz-account-info,
+body.cyberpunk-theme .mz-asset-card,
+body.cyberpunk-theme .mz-tx-history-card,
+body.cyberpunk-theme .send-card,
+body.cyberpunk-theme .deposit-card,
+body.cyberpunk-theme .receive-card,
+body.cyberpunk-theme .quick-actions-card,
+body.cyberpunk-theme .pending-tx-card,
+body.cyberpunk-theme .contact-card {
+  background-color: #08080f !important;
+  border-color: #00ffcc !important;
+  box-shadow: 0 0 10px rgba(0, 255, 204, 0.2) !important;
+}
+
+body.cyberpunk-theme h1,
+body.cyberpunk-theme h2,
+body.cyberpunk-theme h3,
+body.cyberpunk-theme h4,
+body.cyberpunk-theme .section-title,
+body.cyberpunk-theme .settings-row-title,
+body.cyberpunk-theme .mz-header-title,
+body.cyberpunk-theme .mz-balance-title,
+body.cyberpunk-theme .mz-balance-value,
+body.cyberpunk-theme .token-symbol,
+body.cyberpunk-theme .token-balance-text {
+  color: #ff007f !important;
+  text-shadow: 0 0 5px rgba(255, 0, 127, 0.5) !important;
+}
+
+body.cyberpunk-theme p,
+body.cyberpunk-theme .settings-card-desc,
+body.cyberpunk-theme .switch-desc {
+  color: #00ffcc !important;
+}
+
+body.cyberpunk-theme select,
+body.cyberpunk-theme input,
+body.cyberpunk-theme textarea {
+  background-color: #0c0c14 !important;
+  color: #00ff66 !important;
+  border-color: #ff007f !important;
+}
+
+body.cyberpunk-theme select:focus,
+body.cyberpunk-theme input:focus {
+  border-color: #00ffcc !important;
+  box-shadow: 0 0 5px rgba(0, 255, 204, 0.5) !important;
+}
+
+body.cyberpunk-theme .settings-sidebar-item.active,
+body.cyberpunk-theme .sidebar-nav-item.active {
+  background-color: rgba(255, 0, 127, 0.15) !important;
+  border: 1px solid #ff007f !important;
+  color: #ff007f !important;
 }

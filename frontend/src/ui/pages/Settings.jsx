@@ -15,7 +15,9 @@ import {
   UserCheck, 
   Info,
   LogOut,
-  ChevronRight
+  ChevronRight,
+  Sliders,
+  Palette
 } from 'lucide-react';
 import './Settings.css';
 
@@ -48,11 +50,27 @@ export default function Settings() {
     activeAccountIndex,
     importPrivateKey,
     switchActiveAccount,
-    deployContract,
-    importContract
+    importContract,
+    theme,
+    setTheme,
+    language,
+    setLanguage,
+    localCurrency,
+    setLocalCurrency,
+    accountIcon,
+    setAccountIcon,
+    showDefaultAddress,
+    setShowDefaultAddress,
+    defaultAddressNetwork,
+    setDefaultAddressNetwork,
+    fullSizeView,
+    setFullSizeView,
+    institutionalWallets,
+    setInstitutionalWallets,
+    t,
   } = useWallet();
 
-  const [activeSubMenu, setActiveSubMenu] = useState('general'); // general, security, owners, assets, accounts, developer, about
+  const [activeSubMenu, setActiveSubMenu] = useState('general'); // general, preferences, display, security, owners, assets, accounts, developer, about
   const [tokenAddress, setTokenAddress] = useState('');
   const [newThreshold, setNewThreshold] = useState(threshold);
 
@@ -142,49 +160,56 @@ export default function Settings() {
           onClick={() => setActiveSubMenu('general')}
         >
           <SettingsIcon size={18} />
-          <span>General</span>
+          <span>{t('general')}</span>
+        </div>
+        <div 
+          className={`settings-sidebar-item ${activeSubMenu === 'preferences' ? 'active' : ''}`}
+          onClick={() => setActiveSubMenu('preferences')}
+        >
+          <Sliders size={18} />
+          <span>{t('preferences')}</span>
         </div>
         <div 
           className={`settings-sidebar-item ${activeSubMenu === 'security' ? 'active' : ''}`}
           onClick={() => setActiveSubMenu('security')}
         >
           <Shield size={18} />
-          <span>Security & Guardians</span>
+          <span>{t('securityGuardians')}</span>
         </div>
         <div 
           className={`settings-sidebar-item ${activeSubMenu === 'owners' ? 'active' : ''}`}
           onClick={() => setActiveSubMenu('owners')}
         >
           <UserCheck size={18} />
-          <span>Owners & Policy</span>
+          <span>{t('ownersPolicy')}</span>
         </div>
         <div 
           className={`settings-sidebar-item ${activeSubMenu === 'assets' ? 'active' : ''}`}
           onClick={() => setActiveSubMenu('assets')}
         >
           <Coins size={18} />
-          <span>Tokens & Assets</span>
+          <span>{t('tokensAssets')}</span>
         </div>
         <div 
           className={`settings-sidebar-item ${activeSubMenu === 'accounts' ? 'active' : ''}`}
           onClick={() => setActiveSubMenu('accounts')}
         >
           <Key size={18} />
-          <span>Accounts & Keys</span>
+          <span>{t('accountsKeys')}</span>
         </div>
         <div 
           className={`settings-sidebar-item ${activeSubMenu === 'developer' ? 'active' : ''}`}
           onClick={() => setActiveSubMenu('developer')}
         >
           <Cpu size={18} />
-          <span>Developer Tools</span>
+          <span>{t('developerTools')}</span>
         </div>
         <div 
           className={`settings-sidebar-item ${activeSubMenu === 'about' ? 'active' : ''}`}
           onClick={() => setActiveSubMenu('about')}
         >
           <Info size={18} />
-          <span>About Wallet</span>
+          <span>{t('aboutWallet')}</span>
         </div>
       </div>
 
@@ -222,6 +247,185 @@ export default function Settings() {
                 <LogOut size={14} />
                 <span>Disconnect Wallet</span>
               </button>
+            </div>
+          </div>
+        )}
+
+        {activeSubMenu === 'preferences' && (
+          <div>
+            <h3 className="section-title">{t('preferences')}</h3>
+            
+            {/* Dropdown list items card */}
+            <div className="settings-card">
+              <div className="settings-row-item">
+                <span className="settings-row-title">{t('theme')}</span>
+                <select 
+                  value={theme} 
+                  onChange={(e) => setTheme(e.target.value)}
+                  className="settings-row-value"
+                  style={{
+                    background: '#171717',
+                    border: 'none',
+                    color: '#a3a3a3',
+                    textAlign: 'right',
+                    cursor: 'pointer',
+                    fontSize: '14px',
+                    outline: 'none',
+                    direction: 'rtl'
+                  }}
+                >
+                  <option value="System">System</option>
+                  <option value="Dark">Dark</option>
+                  <option value="Light">Light</option>
+                  <option value="Cyberpunk">Cyberpunk</option>
+                </select>
+              </div>
+
+              <div className="settings-row-item">
+                <span className="settings-row-title">{t('language')}</span>
+                <select 
+                  value={language} 
+                  onChange={(e) => setLanguage(e.target.value)}
+                  className="settings-row-value"
+                  style={{
+                    background: '#171717',
+                    border: 'none',
+                    color: '#a3a3a3',
+                    textAlign: 'right',
+                    cursor: 'pointer',
+                    fontSize: '14px',
+                    outline: 'none',
+                    direction: 'rtl'
+                  }}
+                >
+                  <option value="English">English</option>
+                  <option value="Tamil">தமிழ் (Tamil)</option>
+                  <option value="Español">Español</option>
+                  <option value="Français">Français</option>
+                  <option value="Deutsch">Deutsch</option>
+                </select>
+              </div>
+
+              <div className="settings-row-item">
+                <span className="settings-row-title">{t('localCurrency')}</span>
+                <select 
+                  value={localCurrency} 
+                  onChange={(e) => setLocalCurrency(e.target.value)}
+                  className="settings-row-value"
+                  style={{
+                    background: '#171717',
+                    border: 'none',
+                    color: '#a3a3a3',
+                    textAlign: 'right',
+                    cursor: 'pointer',
+                    fontSize: '14px',
+                    outline: 'none',
+                    direction: 'rtl'
+                  }}
+                >
+                  <option value="USD">USD ($)</option>
+                  <option value="EUR">EUR (€)</option>
+                  <option value="GBP">GBP (£)</option>
+                  <option value="ETH">ETH (Ξ)</option>
+                </select>
+              </div>
+
+              <div className="settings-row-item">
+                <span className="settings-row-title">{t('accountIcon')}</span>
+                <select 
+                  value={accountIcon} 
+                  onChange={(e) => setAccountIcon(e.target.value)}
+                  className="settings-row-value"
+                  style={{
+                    background: '#171717',
+                    border: 'none',
+                    color: '#a3a3a3',
+                    textAlign: 'right',
+                    cursor: 'pointer',
+                    fontSize: '14px',
+                    outline: 'none',
+                    direction: 'rtl'
+                  }}
+                >
+                  <option value="Polycons">Polycons</option>
+                  <option value="Blockies">Blockies</option>
+                  <option value="Identicons">Identicons</option>
+                </select>
+              </div>
+            </div>
+
+            {/* Toggle switch 1: Show default address */}
+            <div className="settings-card" style={{ marginTop: 24 }}>
+              <label className="switch-container">
+                <div className="switch-label-area">
+                  <span className="switch-label">{t('showDefaultAddr')}</span>
+                  <span className="switch-desc">{t('showDefaultAddrDesc')}</span>
+                </div>
+                <input 
+                  type="checkbox" 
+                  className="switch-input" 
+                  checked={showDefaultAddress} 
+                  onChange={(e) => setShowDefaultAddress(e.target.checked)} 
+                />
+                <span className="switch-slider"></span>
+              </label>
+
+              {showDefaultAddress && (
+                <div style={{ marginTop: 12 }}>
+                  <select
+                    value={defaultAddressNetwork}
+                    onChange={(e) => setDefaultAddressNetwork(e.target.value)}
+                    style={{
+                      background: '#121212',
+                      border: '1px solid #262626',
+                      color: '#fff',
+                      borderRadius: '8px',
+                      padding: '12px',
+                      width: '100%',
+                      fontSize: '14px',
+                      outline: 'none',
+                      cursor: 'pointer'
+                    }}
+                  >
+                    <option value="Ethereum and EVMs">Ethereum and EVMs</option>
+                    <option value="Sepolia Testnet">Sepolia Testnet</option>
+                  </select>
+                </div>
+              )}
+            </div>
+
+            {/* Toggle switch 2: Show extension in full-size view */}
+            <div className="settings-card" style={{ marginTop: 24 }}>
+              <label className="switch-container">
+                <div className="switch-label-area">
+                  <span className="switch-label">{t('showFullSizeView')}</span>
+                  <span className="switch-desc">{t('showFullSizeViewDesc')}</span>
+                </div>
+                <input 
+                  type="checkbox" 
+                  className="switch-input" 
+                  checked={fullSizeView} 
+                  onChange={(e) => setFullSizeView(e.target.checked)} 
+                />
+                <span className="switch-slider"></span>
+              </label>
+            </div>
+
+            {/* Toggle switch 3: Manage institutional wallets */}
+            <div className="settings-card" style={{ marginTop: 24 }}>
+              <label className="switch-container">
+                <div className="switch-label-area">
+                  <span className="switch-label">{t('manageInstWallets')}</span>
+                  <span className="switch-desc">{t('manageInstWalletsDesc')}</span>
+                </div>
+                <input 
+                  type="checkbox" 
+                  className="switch-input" 
+                  checked={institutionalWallets} 
+                  onChange={(e) => setInstitutionalWallets(e.target.checked)} 
+                />
+                <span className="switch-slider"></span>
+              </label>
             </div>
           </div>
         )}
@@ -615,7 +819,7 @@ export default function Settings() {
 
         {activeSubMenu === 'about' && (
           <div>
-            <h3 className="section-title">About Mind Zen Wallet</h3>
+            <h3 className="section-title">About VaultiX Wallet</h3>
             
             <div className="settings-card">
               <h4>DApp Client Version</h4>

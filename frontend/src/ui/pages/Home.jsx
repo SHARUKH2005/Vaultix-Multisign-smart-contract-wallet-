@@ -40,6 +40,12 @@ export default function Home() {
     activeAccountIndex,
     importPrivateKey,
     switchActiveAccount,
+    localCurrency,
+    showDefaultAddress,
+    accountIcon,
+    institutionalWallets,
+    language,
+    t,
   } = useWallet();
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState("Tokens");
@@ -48,6 +54,7 @@ export default function Home() {
 
   const [showAccountDropdown, setShowAccountDropdown] = useState(false);
   const [showImportKeyModal, setShowImportKeyModal] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [importKeyIndex, setImportKeyIndex] = useState(0);
   const [privateKeyVal, setPrivateKeyVal] = useState("");
 
@@ -73,6 +80,23 @@ export default function Home() {
     return `${addr.substring(0, 6)}...${addr.substring(addr.length - 4)}`;
   };
 
+  const getFormattedCurrency = () => {
+    const balNum = parseFloat(contractBalance) || 0;
+    if (localCurrency === 'USD') {
+      return `~ $${(balNum * 3400).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;
+    }
+    if (localCurrency === 'EUR') {
+      return `~ €${(balNum * 3100).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} EUR`;
+    }
+    if (localCurrency === 'GBP') {
+      return `~ £${(balNum * 2650).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} GBP`;
+    }
+    if (localCurrency === 'ETH') {
+      return `~ Ξ${balNum.toFixed(4)} ETH`;
+    }
+    return `~ $${(balNum * 3400).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD`;
+  };
+
   const copyAddress = () => {
     if (!contractAddress) return;
     navigator.clipboard.writeText(contractAddress);
@@ -90,7 +114,10 @@ export default function Home() {
 
   const handleAddToken = async () => {
     const ok = await addToken(tokenAddress);
-    if (ok) setTokenAddress("");
+    if (ok) {
+      setTokenAddress("");
+      setShowImportTokenModal(false);
+    }
   };
 
   if (!userAddress) {
@@ -122,103 +149,45 @@ export default function Home() {
     <div className="home-container fade-in">
       {!isContractReady && (
         <div style={{
-          background: 'rgba(245, 158, 11, 0.1)',
-          border: '1px solid #f59e0b',
-          borderRadius: '12px',
-          padding: '16px 24px',
-          marginBottom: '20px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '12px'
-        }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
-            <div>
-              <h4 style={{ color: '#f59e0b', margin: '0 0 4px 0', fontSize: '15px' }}>Smart Wallet Contract Not Found</h4>
-              <p style={{ color: '#a1a1aa', margin: 0, fontSize: '13px' }}>
-                No smart contract code detected at target address: <code style={{ color: '#fca5a5' }}>{contractAddress || '0xFa0A0d715979960634D53283AB2cd92780B1Df10'}</code>.
-              </p>
-            </div>
-            <div style={{ display: 'flex', gap: '12px' }}>
-              <button 
-                className="primary-btn"
-                style={{ margin: 0, padding: '8px 16px', background: '#f59e0b', color: '#000', fontSize: '13px', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}
-                onClick={deployContract}
-                disabled={isBusy}
-              >
-                {isBusy ? 'Deploying...' : 'Deploy Smart Wallet'}
-              </button>
-              <button 
-                className="secondary-btn"
-                style={{ margin: 0, padding: '8px 16px', border: '1px solid #f59e0b', color: '#f59e0b', background: 'none', fontSize: '13px', borderRadius: '6px', cursor: 'pointer' }}
-                onClick={disconnectWallet}
-              >
-                Disconnect
-              </button>
-            </div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginTop: '4px' }}>
-            <input 
-              placeholder="Or import existing address (0x...)" 
-              value={importAddrInput}
-              onChange={(e) => setImportAddrInput(e.target.value)}
-              style={{
-                flex: 1,
-                background: '#171717',
-                border: '1px solid #262626',
-                borderRadius: '6px',
-                padding: '8px 12px',
-                color: '#fff',
-                fontSize: '13px'
-              }}
-            />
-            <button 
-              className="primary-btn"
-              style={{ margin: 0, padding: '8px 16px', background: '#3b82f6', color: '#fff', fontSize: '13px', border: 'none', borderRadius: '6px', cursor: 'pointer' }}
-              onClick={handleImportContract}
-              disabled={isBusy || !importAddrInput}
-            >
-              Import
-            </button>
-          </div>
-        </div>
-      )}
-
-      {isContractReady && !isOwnerConnected && (
-        <div style={{
           background: 'rgba(239, 68, 68, 0.1)',
           border: '1px solid #ef4444',
           borderRadius: '12px',
-          padding: '16px 24px',
+          padding: '16px',
           marginBottom: '20px',
           display: 'flex',
           justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '12px'
+          alignItems: 'center'
         }}>
           <div>
-            <h4 style={{ color: '#ef4444', margin: '0 0 4px 0', fontSize: '15px' }}>Access Denied (Read-Only Mode)</h4>
-            <p style={{ color: '#a1a1aa', margin: 0, fontSize: '13px' }}>
-              Connected address <strong>{formatAddress(userAddress)}</strong> is not an owner of this Smart Wallet. Switch accounts in MetaMask or deploy a new wallet.
+            <h4 style={{ color: '#fff', margin: 0, fontSize: '14px', fontWeight: 'bold' }}>{t('contractNotFound')}</h4>
+            <p style={{ color: '#a1a1aa', margin: '4px 0 0 0', fontSize: '12px', lineHeight: '1.4' }}>
+              {t('contractNotDeployedDesc')}
             </p>
           </div>
-          <div style={{ display: 'flex', gap: '12px' }}>
-            <button 
-              className="primary-btn"
-              style={{ margin: 0, padding: '8px 16px', background: '#ef4444', color: '#fff', fontSize: '13px', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 'bold' }}
-              onClick={deployContract}
-              disabled={isBusy}
-            >
-              {isBusy ? 'Deploying...' : 'Deploy New Wallet'}
-            </button>
-            <button 
-              className="secondary-btn"
-              style={{ margin: 0, padding: '8px 16px', border: '1px solid #ef4444', color: '#ef4444', background: 'none', fontSize: '13px', borderRadius: '6px', cursor: 'pointer' }}
-              onClick={disconnectWallet}
-            >
-              Disconnect
-            </button>
-          </div>
+          <button
+            onClick={async () => {
+              const addr = await deployContract();
+              if (addr) {
+                alert(`Wallet deployed successfully at: ${addr}`);
+              }
+            }}
+            disabled={isBusy}
+            style={{
+              background: '#ef4444',
+              color: '#fff',
+              border: 'none',
+              borderRadius: '6px',
+              padding: '8px 16px',
+              fontSize: '12px',
+              fontWeight: 'bold',
+              cursor: 'pointer',
+              whiteSpace: 'nowrap',
+              marginLeft: '12px',
+              opacity: isBusy ? 0.5 : 1
+            }}
+          >
+            {t('deployWallet')}
+          </button>
         </div>
       )}
 
@@ -324,34 +293,51 @@ export default function Home() {
 
             {userAddress && (
               <div style={{ fontSize: '11px', color: '#a1a1aa', margin: '8px 0', textAlign: 'center', width: '100%' }}>
-                Active Signer: <strong style={{ color: '#f59e0b' }}>
+                {t('activeSigner')}: <strong style={{ color: '#f59e0b' }}>
                   MetaMask
-                </strong> ({formatAddress(userAddress)})
+                </strong> ({showDefaultAddress ? formatAddress(userAddress) : '••••••••'})
               </div>
             )}
 
             {isContractReady && contractDeployer && (
               <div style={{ fontSize: '11px', color: '#a1a1aa', marginBottom: '12px', textAlign: 'center', width: '100%' }}>
-                Deployer: <strong style={{ color: '#3b82f6' }}>
-                  {formatAddress(contractDeployer)}
+                {t('deployer')}: <strong style={{ color: '#3b82f6' }}>
+                  {showDefaultAddress ? formatAddress(contractDeployer) : '••••••••'}
                 </strong>
                 {userAddress.toLowerCase() === contractDeployer.toLowerCase() ? (
-                  <span style={{ color: '#10b981', fontWeight: 'bold' }}> (Connected ✓)</span>
+                  <span style={{ color: '#10b981', fontWeight: 'bold' }}> ({t('connected')})</span>
                 ) : (
-                  <span style={{ color: '#ef4444', fontWeight: 'bold' }}> (Read-Only ✗)</span>
+                  <span style={{ color: '#ef4444', fontWeight: 'bold' }}> ({t('readOnly')})</span>
                 )}
               </div>
             )}
 
             <div className="mz-address-badge" onClick={copyAddress} style={{ margin: '8px auto', display: 'flex', width: 'max-content' }}>
-              <div className="mz-address-icons">
-                <span style={{background: '#f59e0b'}}></span>
-                <span style={{background: '#3b82f6', marginLeft: '-4px'}}></span>
-                <span style={{background: '#8b5cf6', marginLeft: '-4px'}}></span>
-                <span style={{background: '#10b981', marginLeft: '-4px'}}></span>
+              <div className="mz-address-icons" style={{ display: 'flex', alignItems: 'center' }}>
+                {accountIcon === 'Polycons' && (
+                  <>
+                    <span style={{background: '#f59e0b'}}></span>
+                    <span style={{background: '#3b82f6', marginLeft: '-4px'}}></span>
+                    <span style={{background: '#8b5cf6', marginLeft: '-4px'}}></span>
+                    <span style={{background: '#10b981', marginLeft: '-4px'}}></span>
+                  </>
+                )}
+                {accountIcon === 'Blockies' && (
+                  <div style={{ width: 14, height: 14, borderRadius: '3px', background: '#3b82f6', display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1px', border: '1px solid rgba(255,255,255,0.2)', padding: '1px', marginRight: 4 }}>
+                    <span style={{background: '#fff'}}></span>
+                    <span style={{background: '#3b82f6'}}></span>
+                    <span style={{background: '#fff'}}></span>
+                    <span style={{background: '#3b82f6'}}></span>
+                    <span style={{background: '#fff'}}></span>
+                    <span style={{background: '#3b82f6'}}></span>
+                  </div>
+                )}
+                {accountIcon === 'Identicons' && (
+                  <div style={{ width: 12, height: 12, borderRadius: '50%', border: '2px solid #8b5cf6', background: 'radial-gradient(circle, #f59e0b 20%, #3b82f6 60%, #10b981 100%)', marginRight: 4 }}></div>
+                )}
               </div>
-              {formatAddress(contractAddress)} ⧉
-              {isLocked && <span style={{ color: '#ef4444', marginLeft: 8 }}>Locked</span>}
+              {showDefaultAddress ? formatAddress(contractAddress) : '••••••••'} ⧉
+              {isLocked && <span style={{ color: '#ef4444', marginLeft: 8 }}>{t('locked')}</span>}
             </div>
 
             <div style={{
@@ -363,7 +349,7 @@ export default function Home() {
               fontSize: '12px',
               color: '#a1a1aa'
             }}>
-              <span>Policy: <strong style={{ color: '#fff' }}>{threshold}-of-{owners.length || 3} Signatures</strong></span>
+              <span>{t('policy')}: <strong style={{ color: '#fff' }}>{threshold}-of-{owners.length || 3} {t('signatures')}</strong></span>
               {threshold === 1 && (
                 <button
                   onClick={async () => {
@@ -393,10 +379,26 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="hero-balance-section">
-            <span className="hero-balance-label">Total Balance</span>
+          <div className="hero-balance-section" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+            {institutionalWallets && (
+              <div style={{
+                background: 'rgba(59, 130, 246, 0.1)',
+                border: '1px solid #3b82f6',
+                color: '#3b82f6',
+                borderRadius: '12px',
+                padding: '4px 10px',
+                fontSize: '11px',
+                fontWeight: 'bold',
+                marginBottom: '8px',
+                letterSpacing: '0.5px',
+                textTransform: 'uppercase'
+              }}>
+                Institutional Custody Mode
+              </div>
+            )}
+            <span className="hero-balance-label">{t('totalBalance')}</span>
             <h2 className="hero-balance-amount">{contractBalance} ETH</h2>
-            <span className="hero-balance-usd">~ ${(parseFloat(contractBalance) * 3400).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} USD</span>
+            <span className="hero-balance-usd">{getFormattedCurrency()}</span>
           </div>
 
           <div className="hero-quick-actions">
@@ -404,19 +406,19 @@ export default function Home() {
               <div className="action-icon-wrapper">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="20" height="20"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
               </div>
-              <span>Deposit</span>
+              <span>{t('deposit')}</span>
             </div>
             <div className="action-item-circle" onClick={() => requireWallet('/send')}>
               <div className="action-icon-wrapper">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="20" height="20"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
               </div>
-              <span>Send</span>
+              <span>{t('send')}</span>
             </div>
             <div className="action-item-circle" onClick={() => requireWallet('/receive')}>
               <div className="action-icon-wrapper">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" width="20" height="20"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
               </div>
-              <span>Receive</span>
+              <span>{t('receive')}</span>
             </div>
           </div>
         </div>
@@ -432,7 +434,7 @@ export default function Home() {
                 onClick={() => setActiveTab(tab)}
                 style={{ display: 'flex', alignItems: 'center' }}
               >
-                {tab}
+                {tab === 'Tokens' ? t('tokens') : tab === 'Activity' ? t('activity') : tab === 'Pending' ? t('pendingTxs') : tab}
                 {tab === "Pending" && pendingTxs.length > 0 && (
                   <span className="pending-badge" style={{
                     background: '#ef4444',
@@ -450,33 +452,124 @@ export default function Home() {
             ))}
           </div>
 
-          {activeTab === "Tokens" && (
-            <div>
-              <div className="activity-item">
-                <div className="activity-left">
-                  <div className="activity-icon">Ξ</div>
-                  <div className="activity-details">
-                    <span className="activity-title">Ethereum</span>
-                    <span className="activity-subtitle">{currentNetwork}</span>
-                  </div>
-                </div>
-                <div className="activity-amount">{contractBalance} ETH</div>
-              </div>
+          {activeTab === "Tokens" && (() => {
+            const isAddressQuery = searchQuery.trim().startsWith('0x') && searchQuery.trim().length === 42;
+            const filteredTokens = tokens.filter(token => {
+              if (!searchQuery) return true;
+              if (isAddressQuery) return true;
+              return token.symbol.toLowerCase().includes(searchQuery.toLowerCase()) || 
+                     token.address.toLowerCase().includes(searchQuery.toLowerCase());
+            });
 
-              {tokens.map((token) => (
-                <div className="activity-item" key={token.address}>
-                  <div className="activity-left">
-                    <div className="activity-icon">{token.symbol.substring(0, 1)}</div>
-                    <div className="activity-details">
-                      <span className="activity-title">{token.symbol}</span>
-                      <span className="activity-subtitle">{formatAddress(token.address)}</span>
-                    </div>
-                  </div>
-                  <div className="activity-amount">{parseFloat(token.balance).toLocaleString(undefined, { maximumFractionDigits: 6 })} {token.symbol}</div>
+            return (
+              <div>
+                {/* Sleek Combined Search & Import Input Bar */}
+                <div style={{ position: 'relative', marginBottom: '16px' }}>
+                  <input
+                    type="text"
+                    placeholder={language === 'Tamil' ? "தேடு அல்லது டோக்கன் முகவரியை ஒட்டு..." : "Search tokens or paste address (0x...)"}
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    style={{
+                      width: '100%',
+                      background: '#121212',
+                      border: '1px solid #262626',
+                      borderRadius: '10px',
+                      padding: '12px 16px 12px 40px',
+                      color: '#fff',
+                      fontSize: '13px',
+                      outline: 'none',
+                      boxSizing: 'border-box',
+                      transition: 'all 0.2s'
+                    }}
+                    onFocus={(e) => {
+                      e.target.style.borderColor = '#3b82f6';
+                      e.target.style.boxShadow = '0 0 8px rgba(59, 130, 246, 0.2)';
+                    }}
+                    onBlur={(e) => {
+                      e.target.style.borderColor = '#262626';
+                      e.target.style.boxShadow = 'none';
+                    }}
+                  />
+                  <span style={{ position: 'absolute', left: '16px', top: '12px', color: '#737373', fontSize: '14px' }}>🔍</span>
                 </div>
-              ))}
-            </div>
-          )}
+
+                {/* Auto-detected custom token banner */}
+                {isAddressQuery && isContractReady && (
+                  <div style={{
+                    background: 'rgba(59, 130, 246, 0.05)',
+                    border: '1px solid rgba(59, 130, 246, 0.2)',
+                    borderRadius: '10px',
+                    padding: '12px 16px',
+                    marginBottom: '16px',
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    animation: 'slideDown 0.2s ease-out'
+                  }}>
+                    <div>
+                      <div style={{ color: '#fff', fontSize: '13px', fontWeight: 'bold' }}>
+                        {language === 'Tamil' ? "புதிய டோக்கன் கண்டறியப்பட்டது" : "New Token Detected"}
+                      </div>
+                      <div style={{ color: '#a3a3a3', fontSize: '11px', fontFamily: 'monospace', marginTop: '2px' }}>
+                        {searchQuery.substring(0, 8)}...{searchQuery.substring(34)}
+                      </div>
+                    </div>
+                    <button
+                      onClick={async () => {
+                        const ok = await addToken(searchQuery.trim());
+                        if (ok) {
+                          setSearchQuery("");
+                          alert(language === 'Tamil' ? "டோக்கன் வெற்றிகரமாக சேர்க்கப்பட்டது!" : "Token successfully imported!");
+                        }
+                      }}
+                      disabled={isBusy}
+                      style={{
+                        background: '#3b82f6',
+                        color: '#fff',
+                        border: 'none',
+                        borderRadius: '6px',
+                        padding: '8px 16px',
+                        fontSize: '12px',
+                        fontWeight: 'bold',
+                        cursor: 'pointer'
+                      }}
+                    >
+                      {language === 'Tamil' ? "சேர்" : "Import"}
+                    </button>
+                  </div>
+                )}
+
+                {/* Ethereum asset (always visible) */}
+                {(!searchQuery || "ethereum".includes(searchQuery.toLowerCase()) || "eth".includes(searchQuery.toLowerCase())) && (
+                  <div className="activity-item">
+                    <div className="activity-left">
+                      <div className="activity-icon">Ξ</div>
+                      <div className="activity-details">
+                        <span className="activity-title">Ethereum</span>
+                        <span className="activity-subtitle">{currentNetwork}</span>
+                      </div>
+                    </div>
+                    <div className="activity-amount">{contractBalance} ETH</div>
+                  </div>
+                )}
+
+                {/* Other filtered token assets */}
+                {filteredTokens.map((token) => (
+                  <div className="activity-item" key={token.address}>
+                    <div className="activity-left">
+                      <div className="activity-icon">{token.symbol.substring(0, 1)}</div>
+                      <div className="activity-details">
+                        <span className="activity-title">{token.symbol}</span>
+                        <span className="activity-subtitle">{formatAddress(token.address)}</span>
+                      </div>
+                    </div>
+                    <div className="activity-amount">{parseFloat(token.balance).toLocaleString(undefined, { maximumFractionDigits: 6 })} {token.symbol}</div>
+                  </div>
+                ))}
+              </div>
+            );
+          })()}
 
           {activeTab === "Activity" && (
             <div>
@@ -485,7 +578,7 @@ export default function Home() {
               </div>
 
               {activities.length === 0 ? (
-                <p style={{ color: '#9ca3af', textAlign: 'center' }}>No on-chain activity yet.</p>
+                <p style={{ color: '#9ca3af', textAlign: 'center' }}>{t('noActivity')}</p>
               ) : (
                 activities.slice(0, 8).map((act) => (
                   <div className="activity-item" key={act.id}>
@@ -510,7 +603,7 @@ export default function Home() {
               </div>
 
               {pendingTxs.length === 0 ? (
-                <p style={{ color: '#9ca3af', textAlign: 'center', marginTop: 24 }}>No pending transactions.</p>
+                <p style={{ color: '#9ca3af', textAlign: 'center', marginTop: 24 }}>{t('noPendingTxs')}</p>
               ) : (
                 pendingTxs.map((tx) => {
                   const userHasSigned = tx.signatures[userAddress.toLowerCase()] !== undefined;
@@ -681,6 +774,7 @@ export default function Home() {
           </div>
         </div>
       )}
+
     </div>
   );
 }

@@ -22,6 +22,113 @@ import {
 
 const WalletContext = createContext();
 
+const TRANSLATIONS = {
+  English: {
+    // Nav
+    dashboard: "Dashboard",
+    deposit: "Deposit",
+    send: "Send",
+    receive: "Receive",
+    settings: "Settings",
+    supportHelp: "Support & Help",
+    disconnect: "Disconnect",
+    connected: "Connected",
+    readOnly: "Read-Only",
+    
+    // Home
+    totalBalance: "Total Balance",
+    activeSigner: "Active Signer",
+    deployer: "Deployer",
+    policy: "Policy",
+    signatures: "Signatures",
+    pendingTxs: "Pending Transactions",
+    assets: "Assets",
+    activity: "Activity",
+    tokens: "Tokens",
+    noPendingTxs: "No pending transactions.",
+    noActivity: "No activity recorded.",
+    locked: "Locked",
+    unlocked: "Unlocked",
+    importToken: "Import Token",
+    add: "Add",
+    
+    // Settings
+    general: "General",
+    preferences: "Preferences",
+    securityGuardians: "Security & Guardians",
+    ownersPolicy: "Owners & Policy",
+    tokensAssets: "Tokens & Assets",
+    accountsKeys: "Accounts & Keys",
+    developerTools: "Developer Tools",
+    aboutWallet: "About Wallet",
+    theme: "Theme",
+    language: "Language",
+    localCurrency: "Local currency",
+    accountIcon: "Account icon",
+    showDefaultAddr: "Show default address",
+    showDefaultAddrDesc: "Set a default address that's always visible on your home screen and account list.",
+    showFullSizeView: "Show extension in full-size view",
+    showFullSizeViewDesc: "Turn this on to make full-size view your default when you click the extension icon.",
+    manageInstWallets: "Manage institutional wallets",
+    manageInstWalletsDesc: "Turn this on to enable institutional wallets.",
+    contractNotFound: "Smart Contract Not Found",
+    contractNotDeployedDesc: "Your smart wallet contract has not been deployed on this network yet.",
+    deployWallet: "Deploy Wallet",
+  },
+  Tamil: {
+    // Nav
+    dashboard: "முகப்புப்பலகை",
+    deposit: "வைப்பு",
+    send: "அனுப்பு",
+    receive: "பெறு",
+    settings: "அமைப்புகள்",
+    supportHelp: "உதவி மற்றும் ஆதரவு",
+    disconnect: "துண்டிக்குமாறு",
+    connected: "இணைக்கப்பட்டது ✓",
+    readOnly: "வாசிக்க மட்டும் ✗",
+    
+    // Home
+    totalBalance: "மொத்த இருப்பு",
+    activeSigner: "செயலில் உள்ள கையொப்பமிட்டவர்",
+    deployer: "நிறுவியவர்",
+    policy: "கொள்கை",
+    signatures: "கையொப்பங்கள்",
+    pendingTxs: "நிலுவையில் உள்ள பரிவர்த்தனைகள்",
+    assets: "சொத்துக்கள்",
+    activity: "செயல்பாடுகள்",
+    tokens: "டோக்கன்கள்",
+    noPendingTxs: "நிலுவையில் உள்ள பரிவர்த்தனைகள் எதுவும் இல்லை.",
+    noActivity: "பதிவு செய்யப்பட்ட செயல்பாடுகள் எதுவும் இல்லை.",
+    locked: "பூட்டப்பட்டது",
+    unlocked: "திறக்கப்பட்டது",
+    importToken: "டோக்கனை இறக்குமதி செய்",
+    add: "சேர்",
+    
+    // Settings
+    general: "பொது",
+    preferences: "விருப்பத்தேர்வுகள்",
+    securityGuardians: "பாதுகாப்பு மற்றும் பாதுகாவலர்கள்",
+    ownersPolicy: "உரிமையாளர்கள் மற்றும் கொள்கை",
+    tokensAssets: "டோக்கன்கள் மற்றும் சொத்துக்கள்",
+    accountsKeys: "கணக்குகள் மற்றும் விசைகள்",
+    developerTools: "டெவலப்பர் கருவிகள்",
+    aboutWallet: "வாலட் பற்றி",
+    theme: "தீம்",
+    language: "மொழி",
+    localCurrency: "உள்ளூர் நாணயம்",
+    accountIcon: "கணக்கு ஐகான்",
+    showDefaultAddr: "இயல்புநிலை முகவரியைக் காட்டு",
+    showDefaultAddrDesc: "உங்கள் முகப்புத் திரை மற்றும் கணக்குப் பட்டியலில் எப்போதும் தெரியும்படி இயல்புநிலை முகவரியை அமைக்கவும்.",
+    showFullSizeView: "நீட்டிப்பை முழு அளவில் காட்டு",
+    showFullSizeViewDesc: "நீட்டிப்பு ஐகானைக் கிளிக் செய்யும் போது முழு அளவிலான காட்சியை இயல்பாக்க இதை இயக்கவும்.",
+    manageInstWallets: "நிறுவன வாலட்களை நிர்வகி",
+    manageInstWalletsDesc: "நிறுவன வாலட்களை இயக்க இதை இயக்கவும்.",
+    contractNotFound: "ஸ்மார்ட் ஒப்பந்தம் கண்டறியப்படவில்லை",
+    contractNotDeployedDesc: "உங்கள் ஸ்மார்ட் வாலட் ஒப்பந்தம் இன்னும் இந்த நெட்வொர்க்கில் நிறுவப்படவில்லை.",
+    deployWallet: "வாலட்டை நிறுவு",
+  }
+};
+
 export const useWallet = () => useContext(WalletContext);
 
 const ERC20_ABI = [
@@ -97,6 +204,68 @@ export const WalletProvider = ({ children }) => {
   const [isOwnerConnected, setIsOwnerConnected] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [isLocked, setIsLocked] = useState(false);
+
+  // Settings States
+  const [theme, setTheme] = useState(() => localStorage.getItem('vx_theme') || 'System');
+  const [language, setLanguage] = useState(() => localStorage.getItem('vx_language') || 'English');
+  const [localCurrency, setLocalCurrency] = useState(() => localStorage.getItem('vx_localCurrency') || 'USD');
+  const [accountIcon, setAccountIcon] = useState(() => localStorage.getItem('vx_accountIcon') || 'Polycons');
+  const [showDefaultAddress, setShowDefaultAddress] = useState(() => {
+    const cached = localStorage.getItem('vx_showDefaultAddress');
+    return cached === null ? true : cached === 'true';
+  });
+  const [defaultAddressNetwork, setDefaultAddressNetwork] = useState(() => localStorage.getItem('vx_defaultAddressNetwork') || 'Ethereum and EVMs');
+  const [fullSizeView, setFullSizeView] = useState(() => localStorage.getItem('vx_fullSizeView') === 'true');
+  const [institutionalWallets, setInstitutionalWallets] = useState(() => localStorage.getItem('vx_institutionalWallets') === 'true');
+
+  useEffect(() => {
+    localStorage.setItem('vx_theme', theme);
+    // Apply body theme class
+    const root = document.documentElement;
+    root.setAttribute('data-theme', theme.toLowerCase());
+    document.body.className = ''; // Reset body classes
+    if (theme === 'Dark') {
+      document.body.classList.add('dark-theme');
+    } else if (theme === 'Light') {
+      document.body.classList.add('light-theme');
+    } else if (theme === 'System') {
+      const isDarkSystem = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.body.classList.add(isDarkSystem ? 'dark-theme' : 'light-theme');
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    localStorage.setItem('vx_language', language);
+  }, [language]);
+
+  useEffect(() => {
+    localStorage.setItem('vx_localCurrency', localCurrency);
+  }, [localCurrency]);
+
+  useEffect(() => {
+    localStorage.setItem('vx_accountIcon', accountIcon);
+  }, [accountIcon]);
+
+  useEffect(() => {
+    localStorage.setItem('vx_showDefaultAddress', String(showDefaultAddress));
+  }, [showDefaultAddress]);
+
+  useEffect(() => {
+    localStorage.setItem('vx_defaultAddressNetwork', defaultAddressNetwork);
+  }, [defaultAddressNetwork]);
+
+  useEffect(() => {
+    localStorage.setItem('vx_fullSizeView', String(fullSizeView));
+  }, [fullSizeView]);
+
+  useEffect(() => {
+    localStorage.setItem('vx_institutionalWallets', String(institutionalWallets));
+  }, [institutionalWallets]);
+
+  const t = useCallback((key) => {
+    const langDict = TRANSLATIONS[language] || TRANSLATIONS['English'];
+    return langDict[key] || TRANSLATIONS['English'][key] || key;
+  }, [language]);
   // activity storage key — set once contractAddress + chainId are known
   const activityKey = (addr, cid) => `mz_activity_${cid}_${addr.toLowerCase()}`;
 
@@ -288,85 +457,47 @@ export const WalletProvider = ({ children }) => {
         contract.queryFilter(contract.filters.ExecutionSuccess(), fromBlock, 'latest'),
       ]);
 
-      const mapped = [];
+      const rawLogs = [
+        ...deposits.map(log => ({ log, type: 'receive', title: 'Received ETH', subtitle: `From: ${shortAddr(log.args.from)}`, amount: `+${ethers.formatEther(log.args.amount)} ETH`, isUserOp: false })),
+        ...withdrawals.map(log => ({ log, type: 'send', title: 'Withdrew ETH', subtitle: `To: ${shortAddr(log.args.to)}`, amount: `-${ethers.formatEther(log.args.amount)} ETH`, isUserOp: false })),
+        ...sent.map(log => ({ log, type: 'send', title: 'Sent ETH', subtitle: `To: ${shortAddr(log.args.to)}`, amount: `-${ethers.formatEther(log.args.amount)} ETH`, isUserOp: true })),
+        ...tokenSent.map(log => ({ log, type: 'send', title: 'Sent token', subtitle: `To: ${shortAddr(log.args.to)}`, amount: shortAddr(log.args.token), isUserOp: true })),
+        ...executions.map(log => ({ log, type: 'send', title: 'Safe transaction', subtitle: `Tx: ${shortAddr(log.transactionHash)}`, amount: '', isUserOp: true })),
+        ...swaps.map(log => ({ log, type: 'swap', title: 'Swap', subtitle: `Router: ${shortAddr(log.args.router)}`, amount: Number(log.args.value) > 0 ? `-${ethers.formatEther(log.args.value)} ETH` : '', isUserOp: true }))
+      ];
 
-      const pushLog = async (log, item) => {
-        let date = '';
+      // Sort logs descending by block number
+      rawLogs.sort((a, b) => b.log.blockNumber - a.log.blockNumber);
+
+      // Slice to keep only the 25 most recent on-chain items
+      const recentLogs = rawLogs.slice(0, 25);
+
+      const blockCache = {};
+      const getBlockDate = async (blockNumber) => {
+        if (blockCache[blockNumber]) return blockCache[blockNumber];
         try {
-          const block = await web3Provider.getBlock(log.blockNumber);
-          date = new Date(Number(block.timestamp) * 1000).toLocaleString();
+          const block = await web3Provider.getBlock(blockNumber);
+          const dateStr = new Date(Number(block.timestamp) * 1000).toLocaleString();
+          blockCache[blockNumber] = dateStr;
+          return dateStr;
         } catch {
-          date = `Block ${log.blockNumber}`;
+          return `Block ${blockNumber}`;
         }
-        mapped.push({
+      };
+
+      const mapped = await Promise.all(recentLogs.map(async ({ log, ...item }) => {
+        const date = await getBlockDate(log.blockNumber);
+        return {
           id: `${log.transactionHash}-${log.index}`,
           blockNumber: log.blockNumber,
           date,
           status: 'Confirmed',
           txHash: log.transactionHash,
-          ...item,
-        });
-      };
-
-      for (const log of deposits) {
-        await pushLog(log, {
-          type: 'receive',
-          title: 'Received ETH',
-          subtitle: `From: ${shortAddr(log.args.from)}`,
-          amount: `+${ethers.formatEther(log.args.amount)} ETH`,
-          isUserOp: false,
-        });
-      }
-      for (const log of withdrawals) {
-        await pushLog(log, {
-          type: 'send',
-          title: 'Withdrew ETH',
-          subtitle: `To: ${shortAddr(log.args.to)}`,
-          amount: `-${ethers.formatEther(log.args.amount)} ETH`,
-          isUserOp: false,
-        });
-      }
-      for (const log of sent) {
-        await pushLog(log, {
-          type: 'send',
-          title: 'Sent ETH',
-          subtitle: `To: ${shortAddr(log.args.to)}`,
-          amount: `-${ethers.formatEther(log.args.amount)} ETH`,
-          isUserOp: true,
-        });
-      }
-      for (const log of tokenSent) {
-        await pushLog(log, {
-          type: 'send',
-          title: 'Sent token',
-          subtitle: `To: ${shortAddr(log.args.to)}`,
-          amount: shortAddr(log.args.token),
-          isUserOp: true,
-        });
-      }
-      for (const log of executions) {
-        await pushLog(log, {
-          type: 'send',
-          title: 'Safe transaction',
-          subtitle: `Tx: ${shortAddr(log.transactionHash)}`,
-          amount: '',
-          isUserOp: true,
-        });
-      }
-      for (const log of swaps) {
-        await pushLog(log, {
-          type: 'swap',
-          title: 'Swap',
-          subtitle: `Router: ${shortAddr(log.args.router)}`,
-          amount: Number(log.args.value) > 0 ? `-${ethers.formatEther(log.args.value)} ETH` : '',
-          isUserOp: true,
-        });
-      }
-
-      mapped.sort((a, b) => (b.blockNumber || 0) - (a.blockNumber || 0));
+          ...item
+        };
+      }));
 
       // Merge with locally-saved activities so nothing is lost across refreshes.
-      // On-chain events (keyed by txHash-index) always win; local-only entries are appended.
       const network = await web3Provider.getNetwork();
       const cid = Number(network.chainId);
       const saved = loadSavedActivities(contractAddr, cid);
@@ -1416,6 +1547,24 @@ export const WalletProvider = ({ children }) => {
     importPrivateKey,
     switchActiveAccount,
     refreshBalances: () => refreshBalances(userAddress, contractAddress, provider),
+
+    theme,
+    setTheme,
+    language,
+    setLanguage,
+    localCurrency,
+    setLocalCurrency,
+    accountIcon,
+    setAccountIcon,
+    showDefaultAddress,
+    setShowDefaultAddress,
+    defaultAddressNetwork,
+    setDefaultAddressNetwork,
+    fullSizeView,
+    setFullSizeView,
+    institutionalWallets,
+    setInstitutionalWallets,
+    t,
   };
 
   return (

@@ -42,7 +42,7 @@ export default function Contact() {
           </div>
           <h2 className="contact-title">Contact Us</h2>
           <p className="contact-subtitle">
-            Have questions, feedback, or need help with your Mind Zen Wallet? Send us a message and our team will get back to you.
+            Have questions, feedback, or need help with your VaultiX Wallet? Send us a message and our team will get back to you.
           </p>
         </div>
 

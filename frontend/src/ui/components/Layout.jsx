@@ -7,7 +7,7 @@ import './Layout.css';
 export default function Layout() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { isContractReady, ensureDeployed, isLocked } = useWallet();
+  const { isContractReady, ensureDeployed, isLocked, t } = useWallet();
 
   const [showNotifications, setShowNotifications] = React.useState(false);
   const [unreadCount, setUnreadCount] = React.useState(3);
@@ -55,20 +55,48 @@ export default function Layout() {
     <div className="wallet-shell">
       <div className="mz-header">
         <div className="mz-logo-area">
-          <img src="/logo.png" alt="Mind Zen Logo" className="mz-logo-img" />
-          <div className="mz-title-text">Mind Zen Wallet</div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <svg width="32" height="32" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M50 50 L85 15" stroke="white" strokeWidth="10" strokeLinecap="round" />
+              <path d="M50 50 L85 85" stroke="white" strokeWidth="10" strokeLinecap="round" />
+              <path d="M50 15 A 35 35 0 0 0 15 50 A 35 35 0 0 0 50 85" stroke="white" strokeWidth="8" strokeLinecap="round" />
+              <rect x="8" y="32" width="6" height="36" rx="3" fill="white" />
+              <rect x="6" y="38" width="10" height="4" fill="white" />
+              <rect x="6" y="58" width="10" height="4" fill="white" />
+              <circle cx="50" cy="50" r="14" stroke="white" strokeWidth="6" fill="#121212" />
+              <circle cx="50" cy="50" r="5" fill="white" />
+              <line x1="50" y1="30" x2="50" y2="36" stroke="white" strokeWidth="4" strokeLinecap="round" />
+              <line x1="50" y1="64" x2="50" y2="70" stroke="white" strokeWidth="4" strokeLinecap="round" />
+              <line x1="30" y1="50" x2="36" y2="50" stroke="white" strokeWidth="4" strokeLinecap="round" />
+              <line x1="64" y1="50" x2="70" y2="50" stroke="white" strokeWidth="4" strokeLinecap="round" />
+              <line x1="36" y1="36" x2="40" y2="40" stroke="white" strokeWidth="4" strokeLinecap="round" />
+              <line x1="60" y1="60" x2="64" y2="64" stroke="white" strokeWidth="4" strokeLinecap="round" />
+              <line x1="60" y1="36" x2="56" y2="40" stroke="white" strokeWidth="4" strokeLinecap="round" />
+              <line x1="36" y1="60" x2="32" y2="64" stroke="white" strokeWidth="4" strokeLinecap="round" />
+            </svg>
+            <div className="mz-title-text" style={{ fontFamily: "'Orbitron', sans-serif", fontSize: '18px', fontWeight: '800', letterSpacing: '0.5px' }}>
+              Vaulti<span style={{ color: '#3b82f6' }}>X</span>
+            </div>
+          </div>
 
-          {navItems.map(item => (
-            <Link
-              key={item.path}
-              to={item.path}
-              className={`header-nav-item ${location.pathname === item.path ? 'active' : ''}`}
-              title={item.label}
-            >
-              {item.icon}
-              <span>{item.label}</span>
-            </Link>
-          ))}
+          {navItems.map(item => {
+            const translatedLabel = 
+              item.label === 'Home' ? t('dashboard') :
+              item.label === 'Activity' ? t('activity') :
+              item.label === 'Settings' ? t('settings') :
+              item.label === 'Contact' ? t('supportHelp') : item.label;
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                className={`header-nav-item ${location.pathname === item.path ? 'active' : ''}`}
+                title={translatedLabel}
+              >
+                {item.icon}
+                <span>{translatedLabel}</span>
+              </Link>
+            );
+          })}
         </div>
 
         <div className="mz-header-right">
