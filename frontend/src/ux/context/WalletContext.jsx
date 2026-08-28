@@ -30,7 +30,7 @@ const TRANSLATIONS = {
     send: "Send",
     receive: "Receive",
     settings: "Settings",
-    supportHelp: "Support & Help",
+    supportHelp: "Support",
     disconnect: "Disconnect",
     connected: "Connected",
     readOnly: "Read-Only",
@@ -82,7 +82,7 @@ const TRANSLATIONS = {
     send: "அனுப்பு",
     receive: "பெறு",
     settings: "அமைப்புகள்",
-    supportHelp: "உதவி மற்றும் ஆதரவு",
+    supportHelp: "ஆதரவு",
     disconnect: "துண்டிக்குமாறு",
     connected: "இணைக்கப்பட்டது ✓",
     readOnly: "வாசிக்க மட்டும் ✗",
@@ -175,6 +175,24 @@ const networkLabel = (network) => {
   return names[Number(network.chainId)] || network.name || 'Unknown';
 };
 
+const getNetworkDetails = (chainId) => {
+  const cid = Number(chainId);
+  if (cid === 11155111) {
+    return { name: 'Sepolia', nativeSymbol: 'SepoliaETH', shortName: 'Sepolia', iconLetter: 'S' };
+  } else if (cid === 1) {
+    return { name: 'Ethereum', nativeSymbol: 'ETH', shortName: 'Ethereum', iconLetter: 'E' };
+  } else if (cid === 8453) {
+    return { name: 'Base', nativeSymbol: 'ETH', shortName: 'Base', iconLetter: 'B' };
+  } else if (cid === 42161) {
+    return { name: 'Arbitrum', nativeSymbol: 'ETH', shortName: 'Arbitrum', iconLetter: 'A' };
+  } else if (cid === 10) {
+    return { name: 'Optimism', nativeSymbol: 'ETH', shortName: 'Optimism', iconLetter: 'O' };
+  } else if (cid === 31337) {
+    return { name: 'Localhost', nativeSymbol: 'ETH', shortName: 'Localhost', iconLetter: 'L' };
+  }
+  return { name: 'Unknown', nativeSymbol: 'ETH', shortName: 'Unknown', iconLetter: 'U' };
+};
+
 const shortAddr = (addr) => {
   if (!addr) return '';
   return `${addr.substring(0, 6)}...${addr.substring(addr.length - 4)}`;
@@ -228,6 +246,8 @@ export const WalletProvider = ({ children }) => {
       document.body.classList.add('dark-theme');
     } else if (theme === 'Light') {
       document.body.classList.add('light-theme');
+    } else if (theme === 'Cyberpunk') {
+      document.body.classList.add('cyberpunk-theme');
     } else if (theme === 'System') {
       const isDarkSystem = window.matchMedia('(prefers-color-scheme: dark)').matches;
       document.body.classList.add(isDarkSystem ? 'dark-theme' : 'light-theme');
@@ -352,8 +372,19 @@ export const WalletProvider = ({ children }) => {
   }, []);
 
   const addActivity = useCallback((activity) => {
+    const netDetails = getNetworkDetails(chainId);
+    const resolvedActivity = {
+      fromAddr: activity.fromAddr || contractAddress || userAddress,
+      toAddr: activity.toAddr || contractAddress || userAddress,
+      rawAmount: activity.rawAmount || (activity.amount ? activity.amount.replace(/[+\-\sA-Za-z]/g, '') : '0'),
+      tokenSymbol: activity.tokenSymbol || netDetails.nativeSymbol,
+      networkName: activity.networkName || netDetails.shortName,
+      networkId: activity.networkId || chainId,
+      status: activity.status || 'Confirmed',
+      ...activity
+    };
     setActivities((prev) => {
-      const next = [{ id: Date.now() + Math.random(), ...activity }, ...prev];
+      const next = [{ id: Date.now() + Math.random(), ...resolvedActivity }, ...prev];
       // Persist immediately using refs to avoid stale closure on contractAddress/chainId
       try {
         const key = localStorage.getItem('mz_last_contract_key');
@@ -361,7 +392,7 @@ export const WalletProvider = ({ children }) => {
       } catch (e) {}
       return next;
     });
-  }, []);
+  }, [contractAddress, userAddress, chainId]);
 
   const refreshBalances = useCallback(async (walletAddress, contractAddr, web3Provider) => {
     if (!web3Provider) return;
@@ -457,14 +488,133 @@ export const WalletProvider = ({ children }) => {
         contract.queryFilter(contract.filters.ExecutionSuccess(), fromBlock, 'latest'),
       ]);
 
-      const rawLogs = [
-        ...deposits.map(log => ({ log, type: 'receive', title: 'Received ETH', subtitle: `From: ${shortAddr(log.args.from)}`, amount: `+${ethers.formatEther(log.args.amount)} ETH`, isUserOp: false })),
-        ...withdrawals.map(log => ({ log, type: 'send', title: 'Withdrew ETH', subtitle: `To: ${shortAddr(log.args.to)}`, amount: `-${ethers.formatEther(log.args.amount)} ETH`, isUserOp: false })),
-        ...sent.map(log => ({ log, type: 'send', title: 'Sent ETH', subtitle: `To: ${shortAddr(log.args.to)}`, amount: `-${ethers.formatEther(log.args.amount)} ETH`, isUserOp: true })),
-        ...tokenSent.map(log => ({ log, type: 'send', title: 'Sent token', subtitle: `To: ${shortAddr(log.args.to)}`, amount: shortAddr(log.args.token), isUserOp: true })),
-        ...executions.map(log => ({ log, type: 'send', title: 'Safe transaction', subtitle: `Tx: ${shortAddr(log.transactionHash)}`, amount: '', isUserOp: true })),
-        ...swaps.map(log => ({ log, type: 'swap', title: 'Swap', subtitle: `Router: ${shortAddr(log.args.router)}`, amount: Number(log.args.value) > 0 ? `-${ethers.formatEther(log.args.value)} ETH` : '', isUserOp: true }))
-      ];
+      const network = await web3Provider.getNetwork();
+      const cid = Number(network.chainId);
+      const netDetails = getNetworkDetails(cid);
+
+      const getDecimalsAndSymbol = async (tokenAddr) => {
+        try {
+          const tokenContract = new ethers.Contract(tokenAddr, ERC20_ABI, web3Provider);
+          const [sym, dec] = await Promise.all([
+            tokenContract.symbol().catch(() => 'TKN'),
+            tokenContract.decimals().catch(() => 18),
+          ]);
+          return { symbol: sym, decimals: Number(dec) };
+        } catch {
+          return { symbol: 'TKN', decimals: 18 };
+        }
+      };
+
+      const rawLogs = [];
+
+      for (const log of deposits) {
+        const val = ethers.formatEther(log.args.amount);
+        rawLogs.push({
+          log,
+          type: 'receive',
+          title: `Received ${netDetails.nativeSymbol}`,
+          subtitle: `From: ${shortAddr(log.args.from)}`,
+          amount: `+${val} ${netDetails.nativeSymbol}`,
+          isUserOp: false,
+          fromAddr: log.args.from,
+          toAddr: contractAddr,
+          rawAmount: val,
+          tokenSymbol: netDetails.nativeSymbol,
+          networkName: netDetails.shortName,
+          networkId: cid,
+        });
+      }
+
+      for (const log of withdrawals) {
+        const val = ethers.formatEther(log.args.amount);
+        rawLogs.push({
+          log,
+          type: 'send',
+          title: `Withdrew ${netDetails.nativeSymbol}`,
+          subtitle: `To: ${shortAddr(log.args.to)}`,
+          amount: `-${val} ${netDetails.nativeSymbol}`,
+          isUserOp: false,
+          fromAddr: contractAddr,
+          toAddr: log.args.to,
+          rawAmount: val,
+          tokenSymbol: netDetails.nativeSymbol,
+          networkName: netDetails.shortName,
+          networkId: cid,
+        });
+      }
+
+      for (const log of sent) {
+        const val = ethers.formatEther(log.args.amount);
+        rawLogs.push({
+          log,
+          type: 'send',
+          title: `Sent ${netDetails.nativeSymbol}`,
+          subtitle: `To: ${shortAddr(log.args.to)}`,
+          amount: `-${val} ${netDetails.nativeSymbol}`,
+          isUserOp: true,
+          fromAddr: contractAddr,
+          toAddr: log.args.to,
+          rawAmount: val,
+          tokenSymbol: netDetails.nativeSymbol,
+          networkName: netDetails.shortName,
+          networkId: cid,
+        });
+      }
+
+      const tokenSentMapped = await Promise.all(tokenSent.map(async (log) => {
+        const info = await getDecimalsAndSymbol(log.args.token);
+        const val = ethers.formatUnits(log.args.amount, info.decimals);
+        return {
+          log,
+          type: 'send',
+          title: `Sent ${info.symbol}`,
+          subtitle: `To: ${shortAddr(log.args.to)}`,
+          amount: `-${val} ${info.symbol}`,
+          isUserOp: true,
+          fromAddr: contractAddr,
+          toAddr: log.args.to,
+          rawAmount: val,
+          tokenSymbol: info.symbol,
+          networkName: netDetails.shortName,
+          networkId: cid,
+        };
+      }));
+      rawLogs.push(...tokenSentMapped);
+
+      for (const log of executions) {
+        rawLogs.push({
+          log,
+          type: 'send',
+          title: 'Safe transaction',
+          subtitle: `Tx: ${shortAddr(log.transactionHash)}`,
+          amount: '',
+          isUserOp: true,
+          fromAddr: contractAddr,
+          toAddr: contractAddr,
+          rawAmount: '0',
+          tokenSymbol: netDetails.nativeSymbol,
+          networkName: netDetails.shortName,
+          networkId: cid,
+        });
+      }
+
+      for (const log of swaps) {
+        const val = Number(log.args.value) > 0 ? ethers.formatEther(log.args.value) : '0';
+        rawLogs.push({
+          log,
+          type: 'swap',
+          title: 'Swap',
+          subtitle: `Router: ${shortAddr(log.args.router)}`,
+          amount: Number(log.args.value) > 0 ? `-${val} ${netDetails.nativeSymbol}` : '',
+          isUserOp: true,
+          fromAddr: contractAddr,
+          toAddr: log.args.router,
+          rawAmount: val,
+          tokenSymbol: netDetails.nativeSymbol,
+          networkName: netDetails.shortName,
+          networkId: cid,
+        });
+      }
 
       // Sort logs descending by block number
       rawLogs.sort((a, b) => b.log.blockNumber - a.log.blockNumber);
@@ -498,8 +648,6 @@ export const WalletProvider = ({ children }) => {
       }));
 
       // Merge with locally-saved activities so nothing is lost across refreshes.
-      const network = await web3Provider.getNetwork();
-      const cid = Number(network.chainId);
       const saved = loadSavedActivities(contractAddr, cid);
       const onChainIds = new Set(mapped.map((a) => a.id));
       const localOnly = saved.filter((a) => !onChainIds.has(a.id));
@@ -511,7 +659,7 @@ export const WalletProvider = ({ children }) => {
     } catch (err) {
       console.error('Failed to load on-chain activity', err);
     }
-  }, [getContract, provider, loadSavedActivities, saveActivities]);
+  }, [getContract, loadSavedActivities, saveActivities]);
 
   const attachContract = useCallback(async (address, web3Signer, web3Provider, account) => {
     const contract = getContract(address, web3Signer || web3Provider);
@@ -865,33 +1013,43 @@ export const WalletProvider = ({ children }) => {
       setIsBusy(false);
     }
   };
-
-  const deposit = async (amount) =>
-    runTx(
+  const deposit = async (amount) => {
+    const netDetails = getNetworkDetails(chainId);
+    return runTx(
       (c) => c.deposit({ value: ethers.parseEther(amount) }),
       {
         type: 'receive',
-        title: 'Deposited ETH',
+        title: `Deposited ${netDetails.nativeSymbol}`,
         subtitle: `Into: ${shortAddr(contractAddress)}`,
-        amount: `+${amount} ETH`,
+        amount: `+${amount} ${netDetails.nativeSymbol}`,
         isUserOp: false,
+        fromAddr: userAddress,
+        toAddr: contractAddress,
+        rawAmount: amount,
+        tokenSymbol: netDetails.nativeSymbol,
       }
     );
+  };
 
   const withdraw = async (amount) => {
     const value = ethers.parseEther(amount);
     const data = encodeWithdraw(value);
     const msg = buildSafeTxMessage({ to: contractAddress, value: 0n, data });
+    const netDetails = getNetworkDetails(chainId);
     return proposeOrExecute(
       msg,
-      `Withdraw ${amount} ETH to primary owner`,
+      `Withdraw ${amount} ${netDetails.nativeSymbol} to primary owner`,
       'withdraw',
       {
         type: 'send',
-        title: 'Withdrew ETH',
+        title: `Withdrew ${netDetails.nativeSymbol}`,
         subtitle: `To: ${shortAddr(owners[0] || userAddress)}`,
-        amount: `-${amount} ETH`,
+        amount: `-${amount} ${netDetails.nativeSymbol}`,
         isUserOp: true,
+        fromAddr: contractAddress,
+        toAddr: owners[0] || userAddress,
+        rawAmount: amount,
+        tokenSymbol: netDetails.nativeSymbol,
       }
     );
   };
@@ -899,20 +1057,24 @@ export const WalletProvider = ({ children }) => {
   const withdrawAll = async () => {
     const data = encodeWithdrawAll();
     const msg = buildSafeTxMessage({ to: contractAddress, value: 0n, data });
+    const netDetails = getNetworkDetails(chainId);
     return proposeOrExecute(
       msg,
-      `Withdraw all ETH to primary owner`,
+      `Withdraw all ${netDetails.nativeSymbol} to primary owner`,
       'withdraw_all',
       {
         type: 'send',
-        title: 'Withdrew all ETH',
+        title: `Withdrew all ${netDetails.nativeSymbol}`,
         subtitle: `To: ${shortAddr(owners[0] || userAddress)}`,
-        amount: `-${contractBalance} ETH`,
+        amount: `-${contractBalance} ${netDetails.nativeSymbol}`,
         isUserOp: true,
+        fromAddr: contractAddress,
+        toAddr: owners[0] || userAddress,
+        rawAmount: contractBalance,
+        tokenSymbol: netDetails.nativeSymbol,
       }
     );
   };
-
   const changeWalletThreshold = async (newThreshold) => {
     const data = encodeChangeThreshold(newThreshold);
     const msg = buildSafeTxMessage({ to: contractAddress, value: 0n, data });
@@ -1302,18 +1464,21 @@ export const WalletProvider = ({ children }) => {
 
       const updatedTxs = txs.filter((t) => t.id !== txId);
       savePendingTxs(contractAddress, chainId, updatedTxs);
-
+      const netDetails = getNetworkDetails(chainId);
       addActivity({
         type: 'send',
         title: pendingTx.description,
         subtitle: `Safe tx executed`,
-        amount: pendingTx.value !== '0' ? `-${ethers.formatEther(pendingTx.value)} ETH` : '',
+        amount: pendingTx.value !== '0' ? `-${ethers.formatEther(pendingTx.value)} ${netDetails.nativeSymbol}` : '',
         date: new Date().toLocaleTimeString(),
         status: 'Confirmed',
         txHash: tx.hash,
         isUserOp: true,
+        fromAddr: contractAddress,
+        toAddr: pendingTx.to,
+        rawAmount: pendingTx.value !== '0' ? ethers.formatEther(pendingTx.value) : '0',
+        tokenSymbol: netDetails.nativeSymbol,
       });
-
       await afterTx();
       alert('Transaction executed successfully on-chain!');
       return true;
@@ -1347,6 +1512,7 @@ export const WalletProvider = ({ children }) => {
       alert('Invalid recipient address');
       return false;
     }
+    const netDetails = getNetworkDetails(chainId);
     if (tokenAddress && tokenAddress !== 'ETH') {
       if (!ethers.isAddress(tokenAddress)) {
         alert('Invalid token');
@@ -1366,6 +1532,10 @@ export const WalletProvider = ({ children }) => {
           title: `Sent ${symbol}`,
           subtitle: `To: ${shortAddr(recipient)}`,
           amount: `-${amount} ${symbol}`,
+          fromAddr: contractAddress,
+          toAddr: recipient,
+          rawAmount: amount,
+          tokenSymbol: symbol,
         }
       );
     }
@@ -1374,18 +1544,20 @@ export const WalletProvider = ({ children }) => {
     const msg = encodeEthTransfer(recipient, value);
     return proposeOrExecute(
       msg,
-      `Send ${amount} ETH to ${shortAddr(recipient)}`,
+      `Send ${amount} ${netDetails.nativeSymbol} to ${shortAddr(recipient)}`,
       'eth_transfer',
       {
         type: 'send',
-        title: 'Sent ETH',
+        title: `Sent ${netDetails.nativeSymbol}`,
         subtitle: `To: ${shortAddr(recipient)}`,
-        amount: `-${amount} ETH`,
+        amount: `-${amount} ${netDetails.nativeSymbol}`,
+        fromAddr: contractAddress,
+        toAddr: recipient,
+        rawAmount: amount,
+        tokenSymbol: netDetails.nativeSymbol,
       }
     );
   };
-
-
 
   useEffect(() => {
     if (!window.ethereum) return undefined;

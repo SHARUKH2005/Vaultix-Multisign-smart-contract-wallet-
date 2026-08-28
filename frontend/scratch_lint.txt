@@ -1,0 +1,418 @@
+﻿
+  ! eslint(no-unused-vars): Identifier 'ArrowDownLeft' is imported but never used.
+   ,-[src/ui/pages/Deposit.jsx:4:34]
+ 3 | import { useNavigate } from 'react-router-dom';
+ 4 | import { ArrowLeft, CheckCircle, ArrowDownLeft } from 'lucide-react';
+   :                                  ^^^^^^|^^^^^^
+   :                                        `-- 'ArrowDownLeft' is imported here
+ 5 | import './Send.css';
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Variable 'isContractReady' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/ui/components/Layout.jsx:10:39]
+  9 |   const navigate = useNavigate();
+ 10 |   const { userAddress, connectWallet, isContractReady, ensureDeployed, isLocked, t } = useWallet();
+    :                                       ^^^^^^^|^^^^^^^
+    :                                              `-- 'isContractReady' is declared here
+ 11 | 
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'requireWallet' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/ui/components/Layout.jsx:45:9]
+ 44 | 
+ 45 |   const requireWallet = async (path) => {
+    :         ^^^^^^|^^^^^^
+    :               `-- 'requireWallet' is declared here
+ 46 |     const address = await ensureDeployed();
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Identifier 'MessageSquare' is imported but never used.
+   ,-[src/ui/pages/Contact.jsx:2:16]
+ 1 | import React, { useState } from 'react';
+ 2 | import { Mail, MessageSquare, Send, CheckCircle } from 'lucide-react';
+   :                ^^^^^^|^^^^^^
+   :                      `-- 'MessageSquare' is imported here
+ 3 | import './Contact.css';
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Plus' is imported but never used.
+   ,-[src/ui/pages/Settings.jsx:8:3]
+ 7 |   Settings as SettingsIcon, 
+ 8 |   Plus, 
+   :   ^^|^
+   :     `-- 'Plus' is imported here
+ 9 |   Eye, 
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Eye' is imported but never used.
+    ,-[src/ui/pages/Settings.jsx:9:3]
+  8 |   Plus, 
+  9 |   Eye, 
+    :   ^|^
+    :    `-- 'Eye' is imported here
+ 10 |   EyeOff, 
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Lock' is imported but never used.
+    ,-[src/ui/pages/Settings.jsx:12:3]
+ 11 |   Trash2, 
+ 12 |   Lock, 
+    :   ^^|^
+    :     `-- 'Lock' is imported here
+ 13 |   Unlock, 
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Unlock' is imported but never used.
+    ,-[src/ui/pages/Settings.jsx:13:3]
+ 12 |   Lock, 
+ 13 |   Unlock, 
+    :   ^^^|^^
+    :      `-- 'Unlock' is imported here
+ 14 |   Cpu, 
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'ChevronRight' is imported but never used.
+    ,-[src/ui/pages/Settings.jsx:18:3]
+ 17 |   LogOut,
+ 18 |   ChevronRight,
+    :   ^^^^^^|^^^^^
+    :         `-- 'ChevronRight' is imported here
+ 19 |   Sliders,
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'Palette' is imported but never used.
+    ,-[src/ui/pages/Settings.jsx:20:3]
+ 19 |   Sliders,
+ 20 |   Palette
+    :   ^^^|^^^
+    :      `-- 'Palette' is imported here
+ 21 | } from 'lucide-react';
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Variable 'provider' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/ui/pages/Settings.jsx:35:5]
+ 34 |     changeWalletThreshold,
+ 35 |     provider,
+    :     ^^^^|^^^
+    :         `-- 'provider' is declared here
+ 36 |     userAddress,
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'chainId' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/ui/pages/Home.jsx:14:5]
+ 13 |     currentNetwork,
+ 14 |     chainId,
+    :     ^^^|^^^
+    :        `-- 'chainId' is declared here
+ 15 |     isContractReady,
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'isOwnerConnected' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/ui/pages/Home.jsx:16:5]
+ 15 |     isContractReady,
+ 16 |     isOwnerConnected,
+    :     ^^^^^^^^|^^^^^^^
+    :             `-- 'isOwnerConnected' is declared here
+ 17 |     isBusy,
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'nonce' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/ui/pages/Home.jsx:23:5]
+ 22 |     threshold,
+ 23 |     nonce,
+    :     ^^|^^
+    :       `-- 'nonce' is declared here
+ 24 |     eoaBalance,
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'eoaBalance' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/ui/pages/Home.jsx:24:5]
+ 23 |     nonce,
+ 24 |     eoaBalance,
+    :     ^^^^^|^^^^
+    :          `-- 'eoaBalance' is declared here
+ 25 |     refreshEoaBalance,
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'refreshEoaBalance' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/ui/pages/Home.jsx:25:5]
+ 24 |     eoaBalance,
+ 25 |     refreshEoaBalance,
+    :     ^^^^^^^^|^^^^^^^^
+    :             `-- 'refreshEoaBalance' is declared here
+ 26 |     connectWallet,
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'connectWallet' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/ui/pages/Home.jsx:26:5]
+ 25 |     refreshEoaBalance,
+ 26 |     connectWallet,
+    :     ^^^^^^|^^^^^^
+    :           `-- 'connectWallet' is declared here
+ 27 |     deployContract,
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'removeToken' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/ui/pages/Home.jsx:30:5]
+ 29 |     addToken,
+ 30 |     removeToken,
+    :     ^^^^^|^^^^^
+    :          `-- 'removeToken' is declared here
+ 31 |     changeWalletThreshold,
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'walletType' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/ui/pages/Home.jsx:32:5]
+ 31 |     changeWalletThreshold,
+ 32 |     walletType,
+    :     ^^^^^|^^^^
+    :          `-- 'walletType' is declared here
+ 33 |     disconnectWallet,
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'switchToSepolia' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/ui/pages/Home.jsx:40:5]
+ 39 |     contractDeployer,
+ 40 |     switchToSepolia,
+    :     ^^^^^^^|^^^^^^^
+    :            `-- 'switchToSepolia' is declared here
+ 41 |     localAccounts,
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'handleImportContract' is declared but never used. Unused variables should start with a '_'.
+    ,-[src/ui/pages/Home.jsx:73:9]
+ 72 | 
+ 73 |   const handleImportContract = async () => {
+    :         ^^^^^^^^^^|^^^^^^^^^
+    :                   `-- 'handleImportContract' is declared here
+ 74 |     if (!importAddrInput) return;
+    `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'handleAddToken' is declared but never used. Unused variables should start with a '_'.
+     ,-[src/ui/pages/Home.jsx:118:9]
+ 117 | 
+ 118 |   const handleAddToken = async () => {
+     :         ^^^^^^^|^^^^^^
+     :                `-- 'handleAddToken' is declared here
+ 119 |     const ok = await addToken(tokenAddress);
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Identifier 'packSignature' is imported but never used.
+   ,-[src/ux/context/WalletContext.jsx:7:3]
+ 6 |   encodeTokenTransfer,
+ 7 |   packSignature,
+   :   ^^^^^^|^^^^^^
+   :         `-- 'packSignature' is imported here
+ 8 |   signSafeTransaction,
+   `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'encodeUnlockWallet' is imported but never used.
+    ,-[src/ux/context/WalletContext.jsx:16:3]
+ 15 |   encodeLockWallet,
+ 16 |   encodeUnlockWallet,
+    :   ^^^^^^^^^|^^^^^^^^
+    :            `-- 'encodeUnlockWallet' is imported here
+ 17 |   encodeAddGuardian,
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Identifier 'encodeSwapETHForToken' is imported but never used.
+    ,-[src/ux/context/WalletContext.jsx:19:3]
+ 18 |   encodeRemoveGuardian,
+ 19 |   encodeSwapETHForToken,
+    :   ^^^^^^^^^^|^^^^^^^^^^
+    :             `-- 'encodeSwapETHForToken' is imported here
+ 20 |   buildSafeTxMessage,
+    `----
+  help: Consider removing this import.
+
+  ! eslint(no-unused-vars): Variable 'networkLabel' is declared but never used. Unused variables should start with a '_'.
+     ,-[src/ux/context/WalletContext.jsx:165:7]
+ 164 | 
+ 165 | const networkLabel = (network) => {
+     :       ^^^^^^|^^^^^
+     :             `-- 'networkLabel' is declared here
+ 166 |   const names = {
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Catch parameter 'e' is caught but never used.
+     ,-[src/ux/context/WalletContext.jsx:296:14]
+ 295 |       localStorage.setItem(activityKey(addr, cid), JSON.stringify(list));
+ 296 |     } catch (e) { /* storage full ΓÇö ignore */ }
+     :              |
+     :              `-- 'e' is declared here
+ 297 |   }, []);
+     `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Catch parameter 'e' is caught but never used.
+     ,-[src/ux/context/WalletContext.jsx:304:14]
+ 303 |       return raw ? JSON.parse(raw) : [];
+ 304 |     } catch (e) { return []; }
+     :              |
+     :              `-- 'e' is declared here
+ 305 |   }, []);
+     `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Catch parameter 'e' is caught but never used.
+     ,-[src/ux/context/WalletContext.jsx:323:48]
+ 322 |     if (saved) {
+ 323 |       try { return JSON.parse(saved); } catch (e) {}
+     :                                                |
+     :                                                `-- 'e' is declared here
+ 324 |     }
+     `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Catch parameter 'e' is caught but never used.
+     ,-[src/ux/context/WalletContext.jsx:392:16]
+ 391 |         if (key) localStorage.setItem(key, JSON.stringify(next));
+ 392 |       } catch (e) {}
+     :                |
+     :                `-- 'e' is declared here
+ 393 |       return next;
+     `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Variable 'localPrivateKey' is declared but never used. Unused variables should start with a '_'.
+     ,-[src/ux/context/WalletContext.jsx:716:10]
+ 715 | 
+ 716 |   const [localPrivateKey, setLocalPrivateKey] = useState("");
+     :          ^^^^^^^|^^^^^^^
+     :                 `-- 'localPrivateKey' is declared here
+ 717 |   const [eoaBalance, setEoaBalance] = useState("0");
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'setLocalPrivateKey' is declared but never used. Unused variables should start with a '_'.
+     ,-[src/ux/context/WalletContext.jsx:716:27]
+ 715 | 
+ 716 |   const [localPrivateKey, setLocalPrivateKey] = useState("");
+     :                           ^^^^^^^^^|^^^^^^^^
+     :                                    `-- 'setLocalPrivateKey' is declared here
+ 717 |   const [eoaBalance, setEoaBalance] = useState("0");
+     `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Catch parameter 'e' is caught but never used.
+     ,-[src/ux/context/WalletContext.jsx:912:16]
+ 911 |         owner = owners[0];
+ 912 |       } catch (e) {}
+     :                |
+     :                `-- 'e' is declared here
+ 913 |       setContractAddress(deployedAddress);
+     `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Variable 'withdraw' is declared but never used. Unused variables should start with a '_'.
+      ,-[src/ux/context/WalletContext.jsx:1034:9]
+ 1033 | 
+ 1034 |   const withdraw = async (amount) => {
+      :         ^^^^|^^^
+      :             `-- 'withdraw' is declared here
+ 1035 |     const value = ethers.parseEther(amount);
+      `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Variable 'withdrawAll' is declared but never used. Unused variables should start with a '_'.
+      ,-[src/ux/context/WalletContext.jsx:1057:9]
+ 1056 | 
+ 1057 |   const withdrawAll = async () => {
+      :         ^^^^^|^^^^^
+      :              `-- 'withdrawAll' is declared here
+ 1058 |     const data = encodeWithdrawAll();
+      `----
+  help: Consider removing this declaration.
+
+  ! eslint(no-unused-vars): Catch parameter 'e' is caught but never used.
+      ,-[src/ux/context/WalletContext.jsx:1352:52]
+ 1351 |         if (stored) {
+ 1352 |           try { txs = JSON.parse(stored); } catch (e) {}
+      :                                                    |
+      :                                                    `-- 'e' is declared here
+ 1353 |         }
+      `----
+  help: Consider handling this error.
+
+  ! eslint(no-unused-vars): Catch parameter 'e' is caught but never used.
+      ,-[src/ux/context/WalletContext.jsx:1590:14]
+ 1589 |       return true;
+ 1590 |     } catch (e) {
+      :              |
+      :              `-- 'e' is declared here
+ 1591 |       alert("Invalid private key format.");
+      `----
+  help: Consider handling this error.
+
+  ! react(only-export-components): Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components.
+     ,-[src/ux/context/WalletContext.jsx:132:14]
+ 131 | 
+ 132 | export const useWallet = () => useContext(WalletContext);
+     :              ^^^^^^^^^
+ 133 | 
+     `----
+
+  ! react-hooks(exhaustive-deps): React Hook useEffect has a missing dependency: 'connectWallet'
+     ,-[src/ux/context/WalletContext.jsx:769:6]
+ 742 |         if (accounts?.length) {
+ 743 |           connectWallet();
+     :           ^^^^^^|^^^^^^
+     :                 `-- useEffect uses `connectWallet` here
+ 744 |         }
+ 745 |       }).catch(() => {});
+ 746 | 
+ 747 |       const handleAccounts = (accounts) => {
+ 748 |         if (accounts.length > 0) {
+ 749 |           connectWallet();
+ 750 |         } else {
+ 751 |           disconnectWallet();
+ 752 |         }
+ 753 |       };
+ 754 | 
+ 755 |       const handleChain = () => {
+ 756 |         window.location.reload();
+ 757 |       };
+ 758 | 
+ 759 |       window.ethereum.on('accountsChanged', handleAccounts);
+ 760 |       window.ethereum.on('chainChanged', handleChain);
+ 761 | 
+ 762 |       return () => {
+ 763 |         if (window.ethereum.removeListener) {
+ 764 |           window.ethereum.removeListener('accountsChanged', handleAccounts);
+ 765 |           window.ethereum.removeListener('chainChanged', handleChain);
+ 766 |         }
+ 767 |       };
+ 768 |     }
+ 769 |   }, []);
+     :      ^^
+ 770 | 
+     `----
+  help: Either include it or remove the dependency array.
+
+Found 39 warnings and 0 errors.
+Finished in 29ms on 14 files with 92 rules using 12 threads.

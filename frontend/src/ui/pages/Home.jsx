@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { useWallet } from '../../ux/context/WalletContext';
 import { useNavigate } from "react-router-dom";
+import { ArrowUpRight, ArrowDownLeft, FileCode2, Repeat } from "lucide-react";
+import TransactionDetailModal from "../components/TransactionDetailModal";
 import "./Home.css";
 
 export default function Home() {
@@ -51,6 +53,7 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState("Tokens");
   const [tokenAddress, setTokenAddress] = useState("");
   const [importAddrInput, setImportAddrInput] = useState("");
+  const [selectedTx, setSelectedTx] = useState(null);
 
   const [showAccountDropdown, setShowAccountDropdown] = useState(false);
   const [showImportKeyModal, setShowImportKeyModal] = useState(false);
@@ -121,36 +124,15 @@ export default function Home() {
   };
 
   if (!userAddress) {
-    return (
-      <div className="home-container fade-in" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '60vh' }}>
-        <button 
-          className="connect-btn" 
-          style={{ 
-            margin: 0, 
-            padding: '12px 32px', 
-            background: '#e2761b', 
-            color: '#fff', 
-            border: 'none', 
-            borderRadius: '24px',
-            fontWeight: '600',
-            fontSize: '15px',
-            boxShadow: '0 4px 12px rgba(226, 118, 27, 0.3)',
-            cursor: 'pointer'
-          }} 
-          onClick={connectWallet}
-        >
-          Connect MetaMask
-        </button>
-      </div>
-    );
+    return null;
   }
 
   return (
     <div className="home-container fade-in">
       {!isContractReady && (
         <div style={{
-          background: 'rgba(239, 68, 68, 0.1)',
-          border: '1px solid #ef4444',
+          background: 'var(--danger-glow)',
+          border: '1px solid var(--danger)',
           borderRadius: '12px',
           padding: '16px',
           marginBottom: '20px',
@@ -159,8 +141,8 @@ export default function Home() {
           alignItems: 'center'
         }}>
           <div>
-            <h4 style={{ color: '#fff', margin: 0, fontSize: '14px', fontWeight: 'bold' }}>{t('contractNotFound')}</h4>
-            <p style={{ color: '#a1a1aa', margin: '4px 0 0 0', fontSize: '12px', lineHeight: '1.4' }}>
+            <h4 style={{ color: 'var(--text-primary)', margin: 0, fontSize: '14px', fontWeight: 'bold' }}>{t('contractNotFound')}</h4>
+            <p style={{ color: 'var(--text-secondary)', margin: '4px 0 0 0', fontSize: '12px', lineHeight: '1.4' }}>
               {t('contractNotDeployedDesc')}
             </p>
           </div>
@@ -173,8 +155,8 @@ export default function Home() {
             }}
             disabled={isBusy}
             style={{
-              background: '#ef4444',
-              color: '#fff',
+              background: 'var(--danger)',
+              color: 'var(--text-primary)',
               border: 'none',
               borderRadius: '6px',
               padding: '8px 16px',
@@ -292,7 +274,7 @@ export default function Home() {
             )}
 
             {userAddress && (
-              <div style={{ fontSize: '11px', color: '#a1a1aa', margin: '8px 0', textAlign: 'center', width: '100%' }}>
+              <div style={{ fontSize: '11px', color: '#a1a1aa', margin: '36px 0 8px', textAlign: 'center', width: '100%' }}>
                 {t('activeSigner')}: <strong style={{ color: '#f59e0b' }}>
                   MetaMask
                 </strong> ({showDefaultAddress ? formatAddress(userAddress) : '••••••••'})
@@ -580,18 +562,39 @@ export default function Home() {
               {activities.length === 0 ? (
                 <p style={{ color: '#9ca3af', textAlign: 'center' }}>{t('noActivity')}</p>
               ) : (
-                activities.slice(0, 8).map((act) => (
-                  <div className="activity-item" key={act.id}>
-                    <div className="activity-left">
-                      <div className="activity-icon">?</div>
-                      <div className="activity-details">
-                        <span className="activity-title">{act.title}</span>
-                        <span className="activity-subtitle">{act.subtitle}</span>
+                activities.slice(0, 8).map((act) => {
+                  const getActIcon = (type) => {
+                    switch(type) {
+                      case 'send': return <ArrowUpRight size={18} color="#f87171" />;
+                      case 'receive': return <ArrowDownLeft size={18} color="#10b981" />;
+                      case 'swap': return <Repeat size={18} color="#c084fc" />;
+                      default: return <FileCode2 size={18} color="#60a5fa" />;
+                    }
+                  };
+                  return (
+                    <div className="activity-item" key={act.id} onClick={() => setSelectedTx(act)} style={{ cursor: 'pointer' }}>
+                      <div className="activity-left">
+                        <div className="activity-icon" style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                          {getActIcon(act.type)}
+                          {act.isUserOp && (
+                            <div style={{
+                              position: 'absolute', bottom: -4, right: -4,
+                              background: '#8b5cf6', fontSize: 8, padding: '2px 4px',
+                              borderRadius: 4, color: 'white', fontWeight: 'bold'
+                            }}>
+                              OP
+                            </div>
+                          )}
+                        </div>
+                        <div className="activity-details">
+                          <span className="activity-title">{act.title}</span>
+                          <span className="activity-subtitle">{act.subtitle}</span>
+                        </div>
                       </div>
+                      <div className="activity-amount">{act.amount}</div>
                     </div>
-                    <div className="activity-amount">{act.amount}</div>
-                  </div>
-                ))
+                  );
+                })
               )}
             </div>
           )}
@@ -774,6 +777,13 @@ export default function Home() {
           </div>
         </div>
       )}
+
+      {/* Detail Modal */}
+      <TransactionDetailModal 
+        isOpen={!!selectedTx} 
+        onClose={() => setSelectedTx(null)} 
+        activity={selectedTx} 
+      />
 
     </div>
   );

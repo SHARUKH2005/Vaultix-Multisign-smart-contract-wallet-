@@ -1,16 +1,36 @@
-# React + Vite
+# MindZen MultiSig Wallet - Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+This is the React + Vite frontend application for the MindZen MultiSig Wallet. It integrates with the deployed `MindZenMultiSigWallet` Solidity contract to manage owners, execute multisig proposals, import custom tokens, handle social recovery, and execute Uniswap swaps.
 
-Currently, two official plugins are available:
+For the full project documentation and deployment guide, please refer to the main [Root README](../README.md).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## 🎨 Tech Stack & Tools
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+* **Core:** React 19 + Vite 8
+* **Routing:** React Router v7
+* **Web3 Integration:** Ethers.js v6 (MetaMask / EOA and raw private keys)
+* **Styling:** Custom CSS with theme support (Light, Dark, Cyberpunk, and System modes)
+* **Icons:** Lucide React
+* **Linting:** Oxlint for quick static analysis
 
-## Expanding the Oxlint configuration
+---
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## 🛠️ Development
+
+### Setup
+
+Ensure you have installed the root packages and compiled the Solidity contract (which outputs the ABI to `src/ux/utils/SimpleWallet.json`).
+
+```bash
+# From this directory
+npm install
+```
+
+### Commands
+
+* `npm run dev`: Start the Vite dev server at `http://localhost:5173`.
+* `npm run build`: Build production assets in the `dist` folder.
+* `npm run preview`: Serve production build locally.
+* `npm run lint`: Run the `oxlint` linter on project files.

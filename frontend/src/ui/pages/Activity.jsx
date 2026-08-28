@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { useWallet } from '../../ux/context/WalletContext';
 import { ArrowUpRight, ArrowDownLeft, FileCode2, Repeat } from 'lucide-react';
+import TransactionDetailModal from '../components/TransactionDetailModal';
 import './Home.css';
 
 export default function ActivityPage() {
   const { activities } = useWallet();
   const [filter, setFilter] = useState('all');
+  const [selectedTx, setSelectedTx] = useState(null);
 
   const getIcon = (type) => {
     switch(type) {
@@ -47,7 +49,7 @@ export default function ActivityPage() {
           <p style={{color: '#9ca3af', textAlign: 'center', marginTop: '20px'}}>No activities yet.</p>
         ) : (
           filtered.map(act => (
-          <div key={act.id} className="activity-item" style={{cursor: 'pointer'}}>
+          <div key={act.id} className="activity-item" style={{cursor: 'pointer'}} onClick={() => setSelectedTx(act)}>
             <div className="activity-left">
               <div className="activity-icon" style={{position: 'relative'}}>
                 {getIcon(act.type)}
@@ -74,6 +76,13 @@ export default function ActivityPage() {
           ))
         )}
       </div>
+
+      {/* Detail Modal */}
+      <TransactionDetailModal 
+        isOpen={!!selectedTx} 
+        onClose={() => setSelectedTx(null)} 
+        activity={selectedTx} 
+      />
     </div>
   );
 }

@@ -7,7 +7,7 @@ import './Layout.css';
 export default function Layout() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { isContractReady, ensureDeployed, isLocked, t } = useWallet();
+  const { userAddress, connectWallet, isContractReady, ensureDeployed, isLocked, t } = useWallet();
 
   const [showNotifications, setShowNotifications] = React.useState(false);
   const [unreadCount, setUnreadCount] = React.useState(3);
@@ -51,52 +51,126 @@ export default function Layout() {
     navigate(path);
   };
 
+  if (!userAddress) {
+    return (
+      <div className="mz-connect-viewport">
+        <div className="mz-connect-glass-card fade-in">
+          <div className="mz-connect-left">
+            <div className="mz-brand-container">
+              <svg width="42" height="42" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 50 L85 15" stroke="var(--primary)" strokeWidth="10" strokeLinecap="round" />
+                <path d="M50 50 L85 85" stroke="var(--primary)" strokeWidth="10" strokeLinecap="round" />
+                <path d="M50 15 A 35 35 0 0 0 15 50 A 35 35 0 0 0 50 85" stroke="var(--primary)" strokeWidth="8" strokeLinecap="round" />
+                <circle cx="50" cy="50" r="14" stroke="var(--primary)" strokeWidth="6" fill="#08090d" />
+                <circle cx="50" cy="50" r="5" fill="var(--primary)" />
+              </svg>
+              <h2 className="mz-brand-title">Vaulti<span>X</span></h2>
+            </div>
+            <p className="mz-brand-subtitle">Next-generation multi-sig smart contract custody</p>
+            
+            <div className="mz-features-list">
+              <div className="mz-feature-item">
+                <span className="mz-feature-icon">🛡️</span>
+                <div className="mz-feature-info">
+                  <h4>Multi-Sig Security</h4>
+                  <p>M-of-N signatures keep your digital assets safe from single points of failure.</p>
+                </div>
+              </div>
+              <div className="mz-feature-item">
+                <span className="mz-feature-icon">⚡</span>
+                <div className="mz-feature-info">
+                  <h4>Smart Customization</h4>
+                  <p>Manage guardians, custom gas sponsorships, and token lists in one place.</p>
+                </div>
+              </div>
+              <div className="mz-feature-item">
+                <span className="mz-feature-icon">🌐</span>
+                <div className="mz-feature-info">
+                  <h4>DApp Connectivity</h4>
+                  <p>Seamlessly connect with Web3 applications under enterprise-grade custody.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <div className="mz-connect-right">
+            <h3>Connect Signer</h3>
+            <p className="mz-connect-prompt">Select your preferred signer wallet to access your smart contract vault.</p>
+            
+            <button className="mz-connect-option metamask" onClick={connectWallet}>
+              <div className="mz-option-logo">🦊</div>
+              <div className="mz-option-meta">
+                <span className="mz-option-name">MetaMask</span>
+                <span className="mz-option-desc">Connect using browser extension</span>
+              </div>
+              <span className="mz-option-arrow">→</span>
+            </button>
+
+            <button className="mz-connect-option disabled" onClick={() => alert("WalletConnect support coming soon! Please use MetaMask.")}>
+              <div className="mz-option-logo">🌐</div>
+              <div className="mz-option-meta">
+                <span className="mz-option-name">WalletConnect</span>
+                <span className="mz-option-desc">Scan with mobile wallet</span>
+              </div>
+              <span className="mz-option-arrow">→</span>
+            </button>
+
+            <button className="mz-connect-option disabled" onClick={() => alert("Coinbase Wallet support coming soon! Please use MetaMask.")}>
+              <div className="mz-option-logo">🛡️</div>
+              <div className="mz-option-meta">
+                <span className="mz-option-name">Coinbase Wallet</span>
+                <span className="mz-option-desc">Connect using Coinbase extension</span>
+              </div>
+              <span className="mz-option-arrow">→</span>
+            </button>
+            
+            <p className="mz-connect-disclaimer">
+              By connecting your wallet, you agree to VaultiX's <a href="#">Terms of Service</a> & <a href="#">Privacy Policy</a>.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="wallet-shell">
       <div className="mz-header">
         <div className="mz-logo-area">
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
             <svg width="32" height="32" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M50 50 L85 15" stroke="white" strokeWidth="10" strokeLinecap="round" />
-              <path d="M50 50 L85 85" stroke="white" strokeWidth="10" strokeLinecap="round" />
-              <path d="M50 15 A 35 35 0 0 0 15 50 A 35 35 0 0 0 50 85" stroke="white" strokeWidth="8" strokeLinecap="round" />
-              <rect x="8" y="32" width="6" height="36" rx="3" fill="white" />
-              <rect x="6" y="38" width="10" height="4" fill="white" />
-              <rect x="6" y="58" width="10" height="4" fill="white" />
-              <circle cx="50" cy="50" r="14" stroke="white" strokeWidth="6" fill="#121212" />
-              <circle cx="50" cy="50" r="5" fill="white" />
-              <line x1="50" y1="30" x2="50" y2="36" stroke="white" strokeWidth="4" strokeLinecap="round" />
-              <line x1="50" y1="64" x2="50" y2="70" stroke="white" strokeWidth="4" strokeLinecap="round" />
-              <line x1="30" y1="50" x2="36" y2="50" stroke="white" strokeWidth="4" strokeLinecap="round" />
-              <line x1="64" y1="50" x2="70" y2="50" stroke="white" strokeWidth="4" strokeLinecap="round" />
-              <line x1="36" y1="36" x2="40" y2="40" stroke="white" strokeWidth="4" strokeLinecap="round" />
-              <line x1="60" y1="60" x2="64" y2="64" stroke="white" strokeWidth="4" strokeLinecap="round" />
-              <line x1="60" y1="36" x2="56" y2="40" stroke="white" strokeWidth="4" strokeLinecap="round" />
-              <line x1="36" y1="60" x2="32" y2="64" stroke="white" strokeWidth="4" strokeLinecap="round" />
+              <path d="M50 50 L85 15" stroke="var(--primary)" strokeWidth="10" strokeLinecap="round" />
+              <path d="M50 50 L85 85" stroke="var(--primary)" strokeWidth="10" strokeLinecap="round" />
+              <path d="M50 15 A 35 35 0 0 0 15 50 A 35 35 0 0 0 50 85" stroke="var(--primary)" strokeWidth="8" strokeLinecap="round" />
+              <rect x="8" y="32" width="6" height="36" rx="3" fill="var(--primary)" />
+              <circle cx="50" cy="50" r="14" stroke="var(--primary)" strokeWidth="6" fill="var(--bg-shell)" />
+              <circle cx="50" cy="50" r="5" fill="var(--primary)" />
             </svg>
-            <div className="mz-title-text" style={{ fontFamily: "'Orbitron', sans-serif", fontSize: '18px', fontWeight: '800', letterSpacing: '0.5px' }}>
-              Vaulti<span style={{ color: '#3b82f6' }}>X</span>
+            <div className="mz-title-text" style={{ fontFamily: "'Orbitron', sans-serif", fontSize: '18px', fontWeight: '800', letterSpacing: '0.5px', color: 'var(--text-primary)' }}>
+              Vaulti<span style={{ color: 'var(--primary)' }}>X</span>
             </div>
           </div>
 
-          {navItems.map(item => {
-            const translatedLabel = 
-              item.label === 'Home' ? t('dashboard') :
-              item.label === 'Activity' ? t('activity') :
-              item.label === 'Settings' ? t('settings') :
-              item.label === 'Contact' ? t('supportHelp') : item.label;
-            return (
-              <Link
-                key={item.path}
-                to={item.path}
-                className={`header-nav-item ${location.pathname === item.path ? 'active' : ''}`}
-                title={translatedLabel}
-              >
-                {item.icon}
-                <span>{translatedLabel}</span>
-              </Link>
-            );
-          })}
+          <div className="header-nav-container">
+            {navItems.map(item => {
+              const translatedLabel = 
+                item.label === 'Home' ? t('dashboard') :
+                item.label === 'Activity' ? t('activity') :
+                item.label === 'Settings' ? t('settings') :
+                item.label === 'Contact' ? t('supportHelp') : item.label;
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className={`header-nav-item ${location.pathname === item.path ? 'active' : ''}`}
+                  title={translatedLabel}
+                >
+                  {item.icon}
+                  <span>{translatedLabel}</span>
+                </Link>
+              );
+            })}
+          </div>
         </div>
 
         <div className="mz-header-right">
